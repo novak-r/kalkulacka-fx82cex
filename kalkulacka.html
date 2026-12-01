@@ -98,6 +98,11 @@ aside{flex:1;min-width:320px;display:flex;flex-direction:column;background:var(-
 .gstep.bad{animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .gwarn{color:#c0392b;font-weight:600;min-height:24px}
+.goal{font-size:18px;line-height:1.4;background:#eef2f8;border-left:5px solid #4a6fa5;border-radius:6px;padding:10px 14px;margin:10px 0 4px}
+.goal .lbl{display:block;font:700 12px "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#4a6fa5;margin-bottom:2px}
+.gstep.press{font-size:24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.gstep.press .kc{font-size:26px;padding:4px 14px}
+.gnote{font-size:17px;color:#444;margin:-2px 0 6px 4px}
+.btn:disabled{opacity:.4;cursor:default}
 .prog{height:6px;background:#ddd;border-radius:3px;overflow:hidden}.prog>div{height:100%;background:#e0a800}
 /* ---------- projector cursor ---------- */
 #halo{position:fixed;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:4px solid rgba(255,200,0,.9);background:rgba(255,212,0,.18);pointer-events:none;z-index:50;display:none}
@@ -1048,8 +1053,7 @@ document.getElementById('share').onclick=()=>{const box=document.getElementById(
 function openShared(){const m=location.hash.match(/^#postup=([^.]*)\.([A-Za-z0-9_-]*)$/);if(!m)return false;
   let head;try{head=JSON.parse(b64d(m[1]))}catch(e){return false}
   const keys=[...m[2]].map(c=>KEYS[ALPH.indexOf(c)]).filter(Boolean).map(k=>k[0]);if(!keys.length)return false;
-  const steps=keys.map((id,i)=>st(id,'Stiskněte '+keyHTML(id,modAt(keys,i))));
-  steps.push(st(null,'Konec postupu. Výsledek vidíte na displeji.'));
+  const steps=[...seg('Projděte postup klávesu po klávese.',keys),info('Konec postupu. Výsledek vidíte na displeji.')];
   startGuideObj({title:'Postup ze sdíleného odkazu',steps,start:{set:head.s,mode:head.m}});return true}
 
 /* ---------- velký displej ---------- */
@@ -1141,130 +1145,131 @@ function demo(seq){helpEl.checked=false;if(G||PR)endSession();clearTimeout(PLAY)
   const ks=['ac',...seq.split(' ')];let i=0;const tick=()=>{if(i<ks.length){press(ks[i++]);PLAY=setTimeout(tick,600)}};tick()}
 
 /* ---------- návody (krátké) + procvičování ---------- */
-const st=(k,t)=>({k,t});
+// krok návodu: {k: klávesa | null, t: poznámka, goal: úkol}; info() = jen text s tlačítkem Další
+const info=t=>({k:null,t});
+const seg=(goal,items)=>items.map(s=>{const [k,t='']=s.split('|');return {k,t,goal}});
 // p = procvičování: [zadání, správný výsledek, ('fact' = výsledek musí být rozložený)]
 const GUIDES=[
  {g:'Základy',title:'Zlomky',steps:[
-  st(null,'Spočítáme <b>3/4 + 1/6</b>.'),
-  st('frac','Stiskněte klávesu <b>zlomku</b> – objeví se prázdný zlomek.'),st('3','Čitatel <b>3</b>.'),st('down','<b>▼</b> do jmenovatele.'),st('4','Jmenovatel <b>4</b>.'),st('right','<b>▶</b> ven ze zlomku.'),
-  st('add','<b>+</b>'),st('frac','Další <b>zlomek</b>.'),st('1','<b>1</b>'),st('down','<b>▼</b>'),st('6','<b>6</b>'),st('right','<b>▶</b>'),
-  st('eq','<b>=</b> → 11/12. Kalkulačka zlomek sama zkrátí.')],
+  ...seg('Spočítáme 3/4 + 1/6. Nejdřív zapíšeme zlomek 3/4.',['frac|Objeví se prázdný zlomek, kurzor je v čitateli.','3','down|Kurzor přejde do jmenovatele.','4','right|Kurzor opustí zlomek.']),
+  ...seg('Přičteme druhý zlomek 1/6.',['add','frac','1','down','6','right']),
+  ...seg('Výpočet dokončíme.',['eq|Výsledek 11/12 – kalkulačka zlomek sama zkrátí.'])],
   p:[['Spočítejte 2/3 + 1/4.',11/12],['Spočítejte 5/6 − 1/3.',1/2],['Spočítejte 3/5 · 10/9.',2/3]]},
  {g:'Základy',title:'Smíšené číslo',steps:[
-  st(null,'Spočítáme <b>2 1/3 + 1</b>.'),
-  st('shift','Smíšené číslo je žlutá funkce: <b>SHIFT</b>…'),st('frac','…a <b>zlomek</b>.'),
-  st('2','Celá část <b>2</b>.'),st('right','<b>▶</b> do čitatele.'),st('1','<b>1</b>'),st('down','<b>▼</b> do jmenovatele.'),st('3','<b>3</b>'),st('right','<b>▶</b> ven.'),
-  st('add','<b>+</b>'),st('1','<b>1</b>'),st('eq','<b>=</b> → 10/3 (nepravý zlomek).'),
-  st('shift','Převod na smíšené číslo: <b>SHIFT</b>…'),st('sd','…<b>S⇔D</b> → 3 1/3.')],
+  ...seg('Zapíšeme smíšené číslo 2 1/3 (je to žlutá funkce nad klávesou zlomku).',['shift','frac|Kurzor je v celé části.','2','right|Kurzor přejde do čitatele.','1','down|Kurzor přejde do jmenovatele.','3','right|Kurzor opustí zlomek.']),
+  ...seg('Přičteme 1 a spočítáme.',['add','1','eq|Výsledek 10/3 (nepravý zlomek).']),
+  ...seg('Převedeme výsledek na smíšené číslo.',['shift','sd|Výsledek 3 1/3.'])],
   p:[['Spočítejte 1 1/2 + 2 1/4.',15/4],['Spočítejte 3 2/5 − 1 4/5.',8/5]]},
  {g:'Základy',title:'Zlomek ⇔ desetinné číslo (S⇔D)',steps:[
-  st('1','Spočítáme 1 ÷ 8. <b>1</b>'),st('div','<b>÷</b>'),st('8','<b>8</b>'),st('eq','<b>=</b> → kalkulačka ukáže zlomek 1/8.'),
-  st('sd','<b>S⇔D</b> převede na desetinné číslo 0,125.'),st('sd','Další <b>S⇔D</b> vrátí zlomek.'),
-  st('shift','Desetinné číslo hned: <b>SHIFT</b>…'),st('eq','…<b>=</b> (≈) ukáže rovnou 0,125.')],
+  ...seg('Spočítáme 1 ÷ 8.',['1','div','8','eq|Kalkulačka ukáže zlomek 1/8.']),
+  ...seg('Přepneme výsledek na desetinné číslo a zpět.',['sd|Desetinné číslo 0,125.','sd|Zase zlomek 1/8.']),
+  ...seg('Desetinný výsledek můžeme dostat hned místo = (SHIFT = je ≈).',['shift','eq|Rovnou 0,125.'])],
   p:[['Kolik je 3/16 jako desetinné číslo?',0.1875],['Kolik je 7/20 jako desetinné číslo?',0.35]]},
  {g:'Základy',title:'Záporná čísla (−)',steps:[
-  st(null,'Pro záporné číslo je klávesa <b>(−)</b>, pro odčítání klávesa <b>−</b>.'),
-  st('neg','<b>(−)</b>'),st('3','<b>3</b>'),st('sq','<b>x²</b>'),st('eq','<b>=</b> → −9. Umocnila se jen trojka!'),
-  st('lp','Správně se záporné číslo umocní v závorce: <b>(</b>'),st('neg','<b>(−)</b>'),st('3','<b>3</b>'),st('rp','<b>)</b>'),st('sq','<b>x²</b>'),st('eq','<b>=</b> → 9.')],
+  info('Pro záporné číslo je klávesa <b>(−)</b>, pro odčítání klávesa <b>−</b>.'),
+  ...seg('Spočítáme −3² (bez závorky).',['neg','3','sq','eq|Výsledek −9: umocnila se jen trojka!']),
+  ...seg('Teď správně (−3)² – záporné číslo dáme do závorky.',['lp','neg','3','rp','sq','eq|Výsledek 9.'])],
   p:[['Spočítejte (−4)².',16],['Spočítejte −2 · (−7) − 5.',9]]},
  {g:'Základy',title:'Ans – poslední výsledek',steps:[
-  st('3','Spočítáme 3 · 4. <b>3</b>'),st('mul','<b>×</b>'),st('4','<b>4</b>'),st('eq','<b>=</b> → 12.'),
-  st('mul','Stiskněte rovnou <b>×</b> – kalkulačka sama doplní <b>Ans</b> (= 12).'),st('2','<b>2</b>'),st('eq','<b>=</b> → 24.'),
-  st('sub','Znovu: <b>−</b>'),st('4','<b>4</b>'),st('eq','<b>=</b> → 20.')],
+  ...seg('Spočítáme 3 · 4.',['3','mul','4','eq|Výsledek 12.']),
+  ...seg('Výsledek vynásobíme dvěma. Stačí rovnou stisknout ×, kalkulačka sama doplní Ans (= 12).',['mul|Na displeji je Ans×.','2','eq|Výsledek 24.']),
+  ...seg('Od výsledku odečteme 4.',['sub','4','eq|Výsledek 20.'])],
   p:[['Spočítejte 15 · 4 a výsledek vydělte 8.',7.5]]},
  {g:'Základy',title:'Oprava výrazu (◀ ▶ DEL)',steps:[
-  st('1','Napíšeme schválně chybu: <b>1</b>'),st('add','<b>+</b>'),st('5','<b>5</b>'),st('mul','<b>×</b>'),st('3','<b>3</b>'),
-  st(null,'Místo 5 jsme chtěli 2. Celý výraz mazat nemusíme.'),
-  st('left','<b>◀</b> – kurzor před trojku.'),st('left','<b>◀</b> – kurzor před ×.'),
-  st('del','<b>DEL</b> smaže znak vlevo od kurzoru – pětku.'),st('2','Napište <b>2</b>.'),st('eq','<b>=</b> → 1 + 2 × 3 = 7.')],
+  ...seg('Napíšeme výraz 1 + 5 × 3 (schválně s chybou).',['1','add','5','mul','3']),
+  info('Místo 5 jsme chtěli 2. Celý výraz mazat nemusíme.'),
+  ...seg('Posuneme kurzor za pětku.',['left|Kurzor je před trojkou.','left|Kurzor je před ×, tedy hned za pětkou.']),
+  ...seg('Smažeme pětku a napíšeme dvojku.',['del|DEL maže znak vlevo od kurzoru.','2']),
+  ...seg('Spočítáme opravený výraz.',['eq|1 + 2 × 3 = 7.'])],
   p:[['Napište 12 + 8 × 3, pak opravte 8 na 6 a spočítejte.',30]]},
  {g:'Základy',title:'Historie výpočtů (▲)',steps:[
-  st('2','<b>2</b>'),st('add','<b>+</b>'),st('3','<b>3</b>'),st('eq','<b>=</b>'),
-  st('4','<b>4</b>'),st('mul','<b>×</b>'),st('5','<b>5</b>'),st('eq','<b>=</b>'),
-  st('up','<b>▲</b> ukáže předchozí výpočet 2 + 3.'),st('left','<b>◀</b> – výraz můžete upravit.'),st('del','<b>DEL</b> smaže trojku.'),st('7','<b>7</b>'),st('eq','<b>=</b> → 9.')]},
+  ...seg('Spočítáme dva příklady: 2 + 3 a 4 × 5.',['2','add','3','eq','4','mul','5','eq']),
+  ...seg('Vrátíme se k prvnímu výpočtu.',['up|Na displeji je znovu 2 + 3.']),
+  ...seg('Upravíme ho na 2 + 7.',['left|Výraz jde upravovat.','del|Trojka je smazaná.','7','eq|Výsledek 9.'])]},
  {g:'Čísla a zápis',title:'Rozklad na prvočísla (FACT)',steps:[
-  st('1','Rozložíme 1260. <b>1</b>'),st('2','<b>2</b>'),st('6','<b>6</b>'),st('0','<b>0</b>'),st('eq','Nejdřív <b>=</b> – číslo musí být výsledek.'),
-  st('shift','<b>SHIFT</b>…'),st('dms','…<b>°′″</b> (FACT) → 2²×3²×5×7.'),
-  st(null,'Číslo, které kalkulačka neumí rozložit, ukáže v závorce. Zpět se vrátíte dalším SHIFT °′″.')],
+  ...seg('Rozložíme číslo 1260. Nejdřív ho musíme mít jako výsledek.',['1','2','6','0','eq']),
+  ...seg('Rozklad je žlutá funkce FACT nad klávesou °′″.',['shift','dms|Výsledek 2²×3²×5×7.']),
+  info('Část, kterou kalkulačka rozložit neumí, ukáže v závorce. Zpět se vrátíte dalším SHIFT °′″.')],
   p:[['Rozložte na prvočísla číslo 2024.',2024,'fact'],['Rozložte na prvočísla číslo 3150.',3150,'fact']]},
  {g:'Čísla a zápis',title:'Procenta',steps:[
-  st(null,'Spočítáme <b>12 % z 250</b>.'),st('2','<b>2</b>'),st('5','<b>5</b>'),st('0','<b>0</b>'),st('mul','<b>×</b>'),st('1','<b>1</b>'),st('2','<b>2</b>'),
-  st('shift','Znak % je žlutá funkce: <b>SHIFT</b>…'),st('ans','…<b>Ans</b> (%).'),st('eq','<b>=</b> → 30.')],
+  ...seg('Spočítáme 12 % z 250. Napíšeme 250 × 12.',['2','5','0','mul','1','2']),
+  ...seg('Přidáme znak % (žlutá funkce nad Ans) a spočítáme.',['shift','ans','eq|Výsledek 30.'])],
   p:[['Kolik je 18 % ze 450?',81],['Zboží za 1 200 Kč zlevnili o 15 %. Kolik stojí teď?',1020]]},
  {g:'Čísla a zápis',title:'Zápis v exponentu (×10ˣ)',steps:[
-  st(null,'Spočítáme 3·10⁵ · 2.'),st('3','<b>3</b>'),st('exp','<b>×10ˣ</b>'),st('5','exponent <b>5</b>'),st('mul','<b>×</b>'),st('2','<b>2</b>'),st('eq','<b>=</b> → 600 000.'),
-  st('1','Velmi malé číslo: <b>1</b>'),st('div','<b>÷</b>'),st('4','<b>4</b>'),st('exp','<b>×10ˣ</b>'),st('4','<b>4</b>'),st('eq','<b>=</b> → zlomek.'),
-  st('sd','<b>S⇔D</b> → 2,5×10⁻⁵.')],
+  ...seg('Spočítáme 3·10⁵ · 2. Číslo 3·10⁵ se píše 3, ×10ˣ, 5.',['3','exp','5','mul','2','eq|Výsledek 600 000.']),
+  ...seg('Spočítáme 1 ÷ (4·10⁴).',['1','div','4','exp','4','eq|Výsledek je zlomek.']),
+  ...seg('Převedeme na desetinné číslo.',['sd|Výsledek 2,5×10⁻⁵.'])],
   p:[['Spočítejte (4·10³) · (2,5·10⁻²).',100],['Spočítejte 6·10⁸ ÷ (3·10⁵).',2000]]},
  {g:'Čísla a zápis',title:'Zaokrouhlení (Fix)',steps:[
-  st('shift','Nastavíme 2 desetinná místa: <b>SHIFT</b>…'),st('menu','…<b>MENU</b> (SETUP).'),st('3','<b>3</b> Formát čísel.'),st('1','<b>1</b> Pev(Fix).'),st('2','<b>2</b> desetinná místa. Nahoře svítí FIX.'),
-  st('1','<b>1</b>'),st('0','<b>0</b>'),st('div','<b>÷</b>'),st('3','<b>3</b>'),st('eq','<b>=</b> → zlomek 10/3.'),st('sd','<b>S⇔D</b> → 3,33.'),
-  st('shift','Zpět na normální zobrazení: <b>SHIFT</b>'),st('menu','<b>MENU</b>'),st('3','<b>3</b>'),st('3','<b>3</b> Norm'),st('1','<b>1</b>')]},
+  ...seg('Nastavíme zaokrouhlení na 2 desetinná místa (SETUP → Formát čísel → Pev).',['shift','menu|Otevře se nastavení SETUP.','3|Formát čísel.','1|Pev(Fix).','2|Dvě desetinná místa. Nahoře svítí FIX.']),
+  ...seg('Spočítáme 10 ÷ 3.',['1','0','div','3','eq|Výsledek je zlomek 10/3.','sd|Desetinné číslo 3,33.']),
+  ...seg('Vrátíme normální zobrazení (SETUP → Formát čísel → Norm 1).',['shift','menu','3','3|Norm.','1|Norm 1.'])]},
  {g:'Čísla a zápis',title:'Stupně, minuty, vteřiny',steps:[
-  st(null,'Sečteme 1°30′ + 2°45′. Za stupni, minutami i vteřinami se tiskne °′″.'),
-  st('1','<b>1</b>'),st('dms','<b>°′″</b>'),st('3','<b>3</b>'),st('0','<b>0</b>'),st('dms','<b>°′″</b>'),st('0','<b>0</b>'),st('dms','<b>°′″</b>'),
-  st('add','<b>+</b>'),st('2','<b>2</b>'),st('dms','<b>°′″</b>'),st('4','<b>4</b>'),st('5','<b>5</b>'),st('dms','<b>°′″</b>'),st('0','<b>0</b>'),st('dms','<b>°′″</b>'),
-  st('eq','<b>=</b> → 4°15′0″.'),st('dms','<b>°′″</b> přepne na desetinné číslo 4,25.')],
+  info('Úhel 1°30′ se zadá: 1 °′″ 30 °′″ 0 °′″. Za každou částí se stiskne °′″.'),
+  ...seg('Zapíšeme 1°30′0″.',['1','dms','3','0','dms','0','dms']),
+  ...seg('Přičteme 2°45′0″.',['add','2','dms','4','5','dms','0','dms']),
+  ...seg('Spočítáme a převedeme na desetinné číslo.',['eq|Výsledek 4°15′0″.','dms|Výsledek 4,25 stupně.'])],
   p:[['Kolik je 2°30′ jako desetinné číslo (ve stupních)?',2.5],['Sečtěte 10°40′ + 5°50′ (výsledek ve tvaru °′″).',16.5]]},
  {g:'Mocniny a odmocniny',title:'Druhá odmocnina',steps:[
-  st('sqrt','<b>√■</b>'),st('5','<b>5</b>'),st('0','<b>0</b>'),st('eq','<b>=</b> → 5√2. Kalkulačka částečně odmocní.'),st('sd','<b>S⇔D</b> → 7,071067812.'),
-  st('sqrt','Odmocnina a další výpočet: <b>√■</b>'),st('9','<b>9</b>'),st('right','<b>▶</b> ven z odmocniny!'),st('add','<b>+</b>'),st('1','<b>1</b>'),st('eq','<b>=</b> → 4.')],
+  ...seg('Spočítáme √50.',['sqrt','5','0','eq|Výsledek 5√2 – kalkulačka částečně odmocní.','sd|Desetinně 7,071067812.']),
+  ...seg('Spočítáme √9 + 1. Z odmocniny je potřeba vyjet šipkou ▶.',['sqrt','9','right|Kurzor je za odmocninou.','add','1','eq|Výsledek 4.'])],
   p:[['Částečně odmocněte √72.',Math.sqrt(72)],['Spočítejte √16 + √9.',7]]},
  {g:'Mocniny a odmocniny',title:'Mocniny (x², x³, xⁿ)',steps:[
-  st('7','<b>7</b>'),st('sq','<b>x²</b>'),st('eq','<b>=</b> → 49.'),
-  st('2','Obecná mocnina: <b>2</b>'),st('pow','<b>x■</b>'),st('1','exponent <b>1</b>…'),st('0','…<b>0</b>'),st('eq','<b>=</b> → 1024.'),
-  st('2','Záporný exponent: <b>2</b>'),st('pow','<b>x■</b>'),st('neg','<b>(−)</b>'),st('3','<b>3</b>'),st('eq','<b>=</b> → 1/8.')],
+  ...seg('Spočítáme 7².',['7','sq','eq|Výsledek 49.']),
+  ...seg('Spočítáme 2¹⁰ – obecná mocnina, exponent se píše do horního rámečku.',['2','pow','1','0','eq|Výsledek 1024.']),
+  ...seg('Spočítáme 2⁻³ – záporný exponent.',['2','pow','neg','3','eq|Výsledek 1/8.'])],
   p:[['Spočítejte 3⁵.',243],['Spočítejte 10⁻².',0.01]]},
  {g:'Mocniny a odmocniny',title:'Třetí a n-tá odmocnina',steps:[
-  st('shift','<b>SHIFT</b>…'),st('sqrt','…<b>√■</b> → ∛■.'),st('6','<b>6</b>'),st('4','<b>4</b>'),st('eq','<b>=</b> → 4.'),
-  st('shift','n-tá odmocnina: <b>SHIFT</b>…'),st('pow','…<b>x■</b> → ■√□.'),st('4','Odmocnitel <b>4</b>.'),st('right','<b>▶</b> pod odmocninu.'),st('8','<b>8</b>'),st('1','<b>1</b>'),st('eq','<b>=</b> → 3.')],
+  ...seg('Spočítáme ∛64 (žlutá funkce nad √■).',['shift','sqrt','6','4','eq|Výsledek 4.']),
+  ...seg('Spočítáme čtvrtou odmocninu z 81 (žlutá funkce nad x■). Nejdřív odmocnitel, pak číslo.',['shift','pow','4|Odmocnitel 4.','right|Kurzor je pod odmocninou.','8','1','eq|Výsledek 3.'])],
   p:[['Spočítejte ∛343.',7],['Spočítejte pátou odmocninu z 32.',2]]},
  {g:'Mocniny a odmocniny',title:'Logaritmy',steps:[
-  st('log','<b>log</b>'),st('1','<b>1</b>'),st('0','<b>0</b>'),st('0','<b>0</b>'),st('0','<b>0</b>'),st('rp','<b>)</b>'),st('eq','<b>=</b> → 3.'),
-  st('logb','Libovolný základ: <b>log■□</b>'),st('2','Základ <b>2</b>.'),st('right','<b>▶</b>'),st('3','<b>3</b>'),st('2','<b>2</b>'),st('eq','<b>=</b> → 5.')],
+  ...seg('Spočítáme log 1000 (základ 10).',['log','1','0','0','0','rp','eq|Výsledek 3.']),
+  ...seg('Spočítáme log₂ 32 – logaritmus s libovolným základem.',['logb','2|Základ 2.','right|Kurzor přejde k číslu.','3','2','eq|Výsledek 5.'])],
   p:[['Spočítejte log₃ 81.',4],['Spočítejte log 0,01.',-2]]},
  {g:'Goniometrie',title:'Stupně a radiány',steps:[
-  st('shift','<b>SHIFT</b>…'),st('menu','…<b>MENU</b> (SETUP).'),st('2','<b>2</b> Jednotka úhlu.'),st('2','<b>2</b> Radián – nahoře svítí <b>R</b>.'),
-  st('shift','Zpět na stupně: <b>SHIFT</b>'),st('menu','<b>MENU</b>'),st('2','<b>2</b>'),st('1','<b>1</b> Stupeň – nahoře svítí <b>D</b>.'),
-  st(null,'Před každým výpočtem s úhly zkontrolujte písmeno <b>D</b> / <b>R</b> nahoře na displeji.')]},
+  ...seg('Přepneme na radiány (SETUP → Jednotka úhlu → Radián).',['shift','menu|Otevře se nastavení SETUP.','2|Jednotka úhlu.','2|Radián – nahoře svítí R.']),
+  ...seg('Přepneme zpět na stupně.',['shift','menu','2','1|Stupeň – nahoře svítí D.']),
+  info('Před každým výpočtem s úhly zkontrolujte písmeno <b>D</b> / <b>R</b> nahoře na displeji.')]},
  {g:'Goniometrie',title:'sin, cos, tg',steps:[
-  st('sin','<b>sin</b>'),st('3','<b>3</b>'),st('0','<b>0</b>'),st('rp','<b>)</b>'),st('eq','<b>=</b> → 1/2.'),
-  st('tg','<b>tg</b>'),st('4','<b>4</b>'),st('5','<b>5</b>'),st('rp','<b>)</b>'),st('eq','<b>=</b> → 1.'),
-  st('cos','<b>cos</b>'),st('2','<b>2</b>'),st('0','<b>0</b>'),st('rp','<b>)</b>'),st('eq','<b>=</b> → desetinné číslo.')],
+  ...seg('Spočítáme sin 30°.',['sin','3','0','rp','eq|Výsledek 1/2.']),
+  ...seg('Spočítáme tg 45°.',['tg','4','5','rp','eq|Výsledek 1.']),
+  ...seg('Spočítáme cos 20°.',['cos','2','0','rp','eq|Výsledek je desetinné číslo.'])],
   p:[['Spočítejte cos 60°.',0.5],['Spočítejte 10 · sin 50° (na displeji desetinné číslo).',10*Math.sin(50*Math.PI/180)]]},
  {g:'Goniometrie',title:'Úhel z hodnoty (sin⁻¹, tg⁻¹)',steps:[
-  st('shift','<b>SHIFT</b>…'),st('sin','…<b>sin</b> → sin⁻¹.'),st('0','<b>0</b>'),st('dot','<b>,</b>'),st('5','<b>5</b>'),st('rp','<b>)</b>'),st('eq','<b>=</b> → 30 (stupňů).'),
-  st('shift','Úhel stoupání silnice 3 : 4: <b>SHIFT</b>'),st('tg','<b>tg</b>'),st('3','<b>3</b>'),st('div','<b>÷</b>'),st('4','<b>4</b>'),st('rp','<b>)</b>'),st('eq','<b>=</b> → 36,87…'),
-  st('dms','<b>°′″</b> → 36°52′11,63″.')],
+  ...seg('Najdeme úhel, jehož sinus je 0,5 (sin⁻¹ je žlutá funkce nad sin).',['shift','sin','0','dot','5','rp','eq|Výsledek 30 (stupňů).']),
+  ...seg('Najdeme úhel stoupání silnice 3 : 4, tedy tg⁻¹(3 ÷ 4).',['shift','tg','3','div','4','rp','eq|Výsledek 36,87… stupně.']),
+  ...seg('Převedeme úhel na stupně, minuty a vteřiny.',['dms|Výsledek 36°52′11,63″.'])],
   p:[['Jaký úhel má tangens 1?',45],['Jaký úhel má kosinus 0,5?',60]]},
  {g:'Funkce a tabulka',title:'Zadání funkce f(x)',steps:[
-  st('menu','<b>MENU</b>'),st('3','<b>3</b> Tabulka hodnot.'),
-  st('2','Zadáme f(x) = 2x + 1. <b>2</b>'),st('alpha','Proměnná x je červená: <b>ALPHA</b>…'),st('rp','…<b>)</b> → x.'),st('add','<b>+</b>'),st('1','<b>1</b>'),
-  st('eq','<b>=</b> potvrdí f(x).'),st('eq','g(x) nepotřebujeme – <b>=</b>.'),
-  st('eq','Začátek 1 nechte – <b>=</b>.'),st('eq','Konec 5 – <b>=</b>.'),st('eq','Krok 1 – <b>=</b> → tabulka.'),
-  st('down','<b>▼</b> listuje řádky.'),st('ac','<b>AC</b> zpět k zadání funkce.')]},
+  ...seg('Otevřeme režim Tabulka hodnot.',['menu','3|Na displeji f(x)=.']),
+  ...seg('Zadáme f(x) = 2x + 1. Proměnná x je červená funkce nad klávesou ).',['2','alpha','rp|Vloží se x.','add','1','eq|Funkce je potvrzená.']),
+  ...seg('Druhou funkci g(x) nepotřebujeme.',['eq']),
+  ...seg('Rozsah necháme výchozí (začátek 1, konec 5, krok 1).',['eq','eq','eq|Tabulka je hotová.']),
+  ...seg('Prohlédneme tabulku a vrátíme se k zadání.',['down|Další řádek.','ac|Zpět k zadání funkce.'])]},
  {g:'Funkce a tabulka',title:'Rozsah tabulky (začátek, konec, krok)',steps:[
-  st('menu','<b>MENU</b>'),st('3','<b>3</b>'),st('alpha','f(x) = x²: <b>ALPHA</b>'),st('rp','<b>)</b>'),st('sq','<b>x²</b>'),st('eq','<b>=</b>'),st('eq','<b>=</b> (bez g(x))'),
-  st('neg','Začátek −1: <b>(−)</b>'),st('1','<b>1</b>'),st('eq','<b>=</b>'),
-  st('1','Konec 1: <b>1</b>'),st('eq','<b>=</b>'),
-  st('0','Krok 0,5: <b>0</b>'),st('dot','<b>,</b>'),st('5','<b>5</b>'),st('eq','<b>=</b> → tabulka s x = −1; −0,5; 0; 0,5; 1.')]},
+  ...seg('Otevřeme Tabulku hodnot a zadáme f(x) = x².',['menu','3','alpha','rp','sq','eq','eq|g(x) přeskočíme.']),
+  ...seg('Začátek tabulky −1.',['neg','1','eq']),
+  ...seg('Konec tabulky 1.',['1','eq']),
+  ...seg('Krok 0,5.',['0','dot','5','eq|Tabulka s x = −1; −0,5; 0; 0,5; 1.'])]},
  {g:'Paměť',title:'Proměnné (STO a ALPHA)',steps:[
-  st('1','Uložíme 12 do proměnné A. <b>1</b>'),st('2','<b>2</b>'),st('sto','<b>STO</b>'),st('neg','<b>(−)</b> – nad ní je červené A.'),
-  st('alpha','Použití: <b>ALPHA</b>…'),st('neg','…<b>(−)</b> → A.'),st('mul','<b>×</b>'),st('3','<b>3</b>'),st('eq','<b>=</b> → 36.'),
-  st('shift','Přehled proměnných: <b>SHIFT</b>…'),st('sto','…<b>STO</b> (RECALL).'),st('ac','<b>AC</b> zavře přehled.')],
+  ...seg('Uložíme číslo 12 do proměnné A (A je červené písmeno nad (−)).',['1','2','sto|Na displeji svítí STO.','neg|12 je uloženo v A.']),
+  ...seg('Spočítáme A · 3.',['alpha','neg|Vloží se A.','mul','3','eq|Výsledek 36.']),
+  ...seg('Zobrazíme přehled všech proměnných (RECALL).',['shift','sto','ac|Přehled se zavře.'])],
   p:[['Uložte 7 do B a spočítejte B² + B.',56]]},
  {g:'Další funkce',title:'Faktoriál a kombinace',steps:[
-  st('5','Kolika způsoby lze seřadit 5 knih? <b>5</b>'),st('shift','<b>SHIFT</b>'),st('inv','<b>x⁻¹</b> (x!)'),st('eq','<b>=</b> → 120.'),
-  st('1','Kolik trojic lze vybrat z 10 žáků? <b>1</b>'),st('0','<b>0</b>'),st('shift','<b>SHIFT</b>'),st('div','<b>÷</b> (nCr)'),st('3','<b>3</b>'),st('eq','<b>=</b> → 120.'),
-  st('8','Medaile pro 3 z 8 běžců (záleží na pořadí): <b>8</b>'),st('shift','<b>SHIFT</b>'),st('mul','<b>×</b> (nPr)'),st('3','<b>3</b>'),st('eq','<b>=</b> → 336.')],
+  ...seg('Kolika způsoby lze seřadit 5 knih? Spočítáme 5! (žlutá funkce nad x⁻¹).',['5','shift','inv','eq|Výsledek 120.']),
+  ...seg('Kolik trojic lze vybrat z 10 žáků? Kombinace nCr (žlutá funkce nad ÷).',['1','0','shift','div','3','eq|Výsledek 120.']),
+  ...seg('Medaile pro 3 z 8 běžců – záleží na pořadí, proto variace nPr (nad ×).',['8','shift','mul','3','eq|Výsledek 336.'])],
   p:[['Kolik různých dvojic lze vybrat ze 6 hráčů?',15],['Kolika způsoby lze seřadit 7 lidí do fronty?',5040]]},
  {g:'Další funkce',title:'Převody jednotek (CONV)',steps:[
-  st('5','Převedeme 5 palců na cm. Nejdřív hodnota: <b>5</b>'),st('shift','<b>SHIFT</b>'),st('8','<b>8</b> (CONV)'),st('1','<b>1</b> Délka.'),st('1','<b>1</b> in▸cm.'),
-  st('eq','<b>=</b> → 127/10.'),st('sd','<b>S⇔D</b> → 12,7.')],
+  ...seg('Převedeme 5 palců na centimetry. Nejdřív napíšeme hodnotu.',['5']),
+  ...seg('Vybereme převod (CONV je žlutá funkce nad 8).',['shift','8|Seznam skupin převodů.','1|Délka.','1|in▸cm.']),
+  ...seg('Spočítáme.',['eq|Výsledek 127/10.','sd|Desetinně 12,7.'])],
   p:[['Kolik km je 60 mil (mile▸km)?',96.56064],['Kolik °C je 98,6 °F?',37]]},
  {g:'Další funkce',title:'Fyzikální konstanty (CONST)',steps:[
-  st('shift','Tíhové zrychlení g: <b>SHIFT</b>'),st('7','<b>7</b> (CONST)'),st('down','<b>▼</b> druhá stránka.'),st('1','<b>1</b> Převz hodnoty.'),st('1','<b>1</b> g.'),
-  st('mul','Tíha tělesa 5 kg: <b>×</b>'),st('5','<b>5</b>'),st('eq','<b>=</b> → výsledek jako zlomek.'),st('sd','<b>S⇔D</b> → 49,03325 N.')],
+  ...seg('Vložíme tíhové zrychlení g (CONST je žlutá funkce nad 7).',['shift','7|Seznam skupin konstant.','down|Druhá stránka.','1|Převz hodnoty.','1|Vloží se g.']),
+  ...seg('Spočítáme tíhu tělesa 5 kg.',['mul','5','eq|Výsledek je zlomek.','sd|Desetinně 49,03325 N.'])],
   p:[['Spočítejte tíhu tělesa o hmotnosti 12 kg (konstanta g).',12*9.80665]]},
 ];
 let G=null,PR=null;
@@ -1277,11 +1282,15 @@ function endSession(){clearTimeout(PLAY);G=null;PR=null;endTemp();guideList()}
 function startGuideObj(g){clearTimeout(PLAY);helpEl.checked=false;startTemp(g.start||{});G={g,i:0};PR=null;tab('g');guideShow()}
 function mark(id){document.querySelectorAll('.hk.target').forEach(e=>e.classList.remove('target'));if(id)document.querySelector(`.hk[data-k="${id}"]`).classList.add('target')}
 function guideShow(warn=''){const g=G.g,s=g.steps[G.i],last=G.i==g.steps.length-1;
+  const keys=g.steps.slice(0,G.i).map(x=>x.k).filter(Boolean);
+  const main=s.k?`Stiskněte ${keyHTML(s.k,modAt([...keys,s.k],keys.length))}`:s.t;
   gbox.innerHTML=`<h3>${g.title}</h3><div class="prog"><div style="width:${(G.i+1)/g.steps.length*100}%"></div></div>
    <div class="muted" style="margin-top:6px">Krok ${G.i+1} z ${g.steps.length}</div>
-   <div class="gstep" id="gstep">${s.t}</div><div class="gwarn">${warn}</div>
-   <div class="row">${s.k?`<button class="btn" id="gdo">Stisknout za mě</button>`:`<button class="btn pri" id="gnext">${last?'Dokončit':'Další'}</button>`}<button class="btn" id="grst">Od začátku</button><button class="btn" id="gend">Ukončit</button></div>`;
+   ${s.k&&s.goal?`<div class="goal"><span class="lbl">Úkol</span>${s.goal}</div>`:''}
+   <div class="gstep${s.k?' press':''}" id="gstep">${main}</div>${s.k&&s.t?`<div class="gnote">${s.t}</div>`:''}<div class="gwarn">${warn}</div>
+   <div class="row"><button class="btn" id="gback"${G.i?'':' disabled'}>◀ Krok zpět</button>${s.k?`<button class="btn" id="gdo">Stisknout za mě</button>`:`<button class="btn pri" id="gnext">${last?'Dokončit':'Další'}</button>`}<button class="btn" id="grst">Od začátku</button><button class="btn" id="gend">Ukončit</button></div>`;
   mark(s.k);
+  document.getElementById('gback').onclick=guideBack;
   const n=document.getElementById('gnext');if(n)n.onclick=()=>{if(last)guideDone();else{G.i++;guideShow()}};
   const d=document.getElementById('gdo');if(d)d.onclick=()=>press(s.k);
   document.getElementById('grst').onclick=()=>startGuideObj(g);
@@ -1290,6 +1299,9 @@ function guideGate(id){if(!G)return true;const s=G.g.steps[G.i];
   if(s.k==id)return true;
   guideShow(s.k?`Teď stiskněte klávesu ${chip(s.k)}`:'Pokračujte tlačítkem Další.');
   document.getElementById('gstep').classList.add('bad');return false}
+// krok zpět: návod se tiše přehraje od začátku až po předchozí krok
+function guideBack(){if(!G||!G.i)return;const g=G.g,to=G.i-1;startTemp(g.start||{});
+  for(let j=0;j<to;j++){const k=g.steps[j].k;if(k){logKey(k);doKey(k)}}G={g,i:to};render();guideShow()}
 function guideAfter(){if(!G)return;G.i++;if(G.i>=G.g.steps.length)return guideDone();guideShow()}
 function guideDone(){const g=G.g;mark(null);G=null;
   gbox.innerHTML=`<h3>${g.title}</h3><div class="gstep">Hotovo! 🎉</div><div class="row">${g.p?'<button class="btn pri" id="gpr">Procvičit</button>':''}<button class="btn" id="grst">Znovu</button><button class="btn" id="gend">Zpět na návody</button></div>`;

@@ -39,7 +39,7 @@ Neemulováno: QR, INS, jiné jazyky než čeština.
 ## Funkce panelu (sekce 13 ve skriptu)
 - Historie: `REC={base, keys}`; klik na řádek → `gotoStep(i)` = obnovit `base` a přehrát klávesy. „Vyčistit“ = `recReset()`.
 - Sdílený odkaz: `#postup=<base64 nastavení>.<klávesy>` (1 znak = index v `KEYS`); otevře se jako návod (`openShared`).
-- Návody `GUIDES` (krátké, `p` = úlohy na procvičení `[zadání, výsledek, 'fact'?]`), nápověda `HELP` s příklady `[text, klávesy, výsledek]`.
+- Návody `GUIDES`: kroky přes `seg(úkol, [klávesa|poznámka…])` a `info(text)`; krok zpět = `guideBack()` (tiché přehrání). Krátké, `p` = úlohy na procvičení `[zadání, výsledek, 'fact'?]`), nápověda `HELP` s příklady `[text, klávesy, výsledek]`.
 - `TEMP` = návod/procvičování/sdílený postup – neukládá se, po skončení `endTemp()` obnoví uložený stav.
 - Velký displej: `renderBig()` kopíruje LCD přes panel. Klávesnice PC: mapa `KB`.
 
