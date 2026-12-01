@@ -2,7 +2,15 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#24262b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="fx-82CE X">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Emulátor Casio fx-82CE X</title>
 <style>
 :root{--lcd:#d3dbcf;--ink:#16181a;--panel:#f7f8fa;--acc:#ffd400}
@@ -136,7 +144,7 @@ header button.on{background:#e0a800;color:#111;border-color:#e0a800}
 @media (max-width:900px){main{flex-direction:column;height:auto}#stageWrap{height:92vh;margin:0 auto}aside{min-height:60vh}}
 /* ---------- mobil ---------- */
 @media (max-width:700px){
-  header{height:46px;padding:0 10px;gap:10px}header h1{font-size:16px;margin:0;white-space:nowrap}
+  header{height:46px;padding:0 8px;gap:6px}header button{padding:3px 8px}header label{gap:4px}header h1{font-size:16px;margin:0;white-space:nowrap}
   header .dt,header .dsk{display:none}header .mb{display:inline}header select{padding:3px 6px}
   #stageWrap{height:calc(100svh - 46px);width:min(100vw,calc((100svh - 46px)*.4737));aspect-ratio:auto;padding:2px 0}
   aside{min-height:70vh}.pane{padding:10px 12px}.tabs button{font-size:15px;padding:10px 4px}
@@ -148,15 +156,17 @@ header button.on{background:#e0a800;color:#111;border-color:#e0a800}
   body.guiding .tabs{display:none}body.guiding .gwarn{min-height:0}body.guiding .pane{padding:6px 12px}body.guiding .prog{display:none}
   body.guiding #gbox h3{font-size:16px;margin:2px 0}body.guiding .row{margin-bottom:4px}body.guiding .btn{padding:6px 10px;font-size:14px}
 }
+header{padding-top:env(safe-area-inset-top)}
 @media (pointer:coarse){#halo,.ripple{display:none!important}body.big,body.big *{cursor:auto!important}}
 </style>
 </head>
 <body class="big">
 <header>
-  <h1>Casio fx-82CE X<span class="dt"> – emulátor</span></h1>
+  <h1><span class="dt">Casio </span>fx-82CE X<span class="dt"> – emulátor</span></h1>
   <label><span class="dt">Vzhled</span> <select id="skin"><option value="photo">Fotka</option><option value="vec">Kresba</option></select></label>
   <label class="dsk"><input type="checkbox" id="bigcur" checked> Zvýraznit kurzor</label>
   <label><input type="checkbox" id="helpmode"> <span class="dt">Režim nápovědy</span><span class="mb">Nápověda</span></label>
+  <button id="install" hidden>Nainstalovat</button>
   <button id="bigbtn" class="dsk" title="Zvětšený displej pro projektor">Velký displej</button>
   <span class="sp"></span>
 </header>
@@ -1158,7 +1168,11 @@ function helpHome(){document.getElementById('hcard').innerHTML=`<p>Zapněte <b>R
  <tr><td><kbd>Enter</kbd></td><td>=</td></tr><tr><td><kbd>Backspace</kbd></td><td>DEL</td></tr><tr><td><kbd>Esc</kbd></td><td>AC</td></tr>
  <tr><td><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></td><td>šipky</td></tr>
  <tr><td><kbd>s</kbd> / <kbd>a</kbd></td><td>SHIFT / ALPHA</td></tr><tr><td><kbd>m</kbd> / <kbd>o</kbd></td><td>MENU / OPTN</td></tr>
- <tr><td><kbd>f</kbd> <kbd>r</kbd> <kbd>q</kbd> <kbd>^</kbd></td><td>zlomek, odmocnina, x², mocnina</td></tr></table>`}
+ <tr><td><kbd>f</kbd> <kbd>r</kbd> <kbd>q</kbd> <kbd>^</kbd></td><td>zlomek, odmocnina, x², mocnina</td></tr></table>
+ <h3>Kalkulačka na ploše telefonu</h3>
+ <p><b>Android (Chrome):</b> tlačítko <b>Nainstalovat</b> nahoře, nebo nabídka ⋮ → <i>Přidat na plochu</i>.</p>
+ <p><b>iPhone (Safari):</b> tlačítko Sdílet ⬆︎ → <i>Přidat na plochu</i>.</p>
+ <p class="muted">Pak se kalkulačka otevře přes celou obrazovku jako aplikace a funguje i bez internetu.</p>`}
 function showHelp(id){const h=HELP[id],k=KEY[id];
   // název funkce výrazně, SHIFT/ALPHA jen jako malá poznámka; z popisu se odstraní zopakovaný název („FACT – …“)
   const desc=d=>d.replace(/^[^–]{1,25}–\s*/,''),cap=d=>d[0].toUpperCase()+d.slice(1);
@@ -1432,6 +1446,12 @@ addEventListener('pointermove',e=>halo.style.transform=`translate(${e.clientX}px
 addEventListener('pointerdown',e=>{if(!document.body.classList.contains('big'))return;const r=document.createElement('div');r.className='ripple';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.appendChild(r);setTimeout(()=>r.remove(),650)});
 if(/debug/.test(location.search))document.body.classList.add('debug');
 
+// instalace jako aplikace (PWA): tlačítko se ukáže jen tam, kde to prohlížeč umí
+let INST=null;const instBtn=document.getElementById('install');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;instBtn.hidden=false});
+instBtn.onclick=async()=>{if(!INST)return;INST.prompt();await INST.userChoice;INST=null;instBtn.hidden=true};
+addEventListener('appinstalled',()=>{instBtn.hidden=true});
+if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js');
 drawHot();drawVec();helpHome();guideList();
 if(!/test/.test(location.search))load();recReset();
 openShared();render();
