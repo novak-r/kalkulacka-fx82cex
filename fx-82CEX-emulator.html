@@ -115,6 +115,10 @@ body.big,body.big *{cursor:var(--cur) 6 4,auto!important}
 @keyframes rip{to{transform:scale(5);opacity:0}}
 #hist li{cursor:pointer}#hist li:hover{background:#eef0f4}
 #hist li.now{background:#fff3c4;outline:2px solid #e0a800}#hist li.after{opacity:.4}
+.fn{background:#fff;border-left:5px solid #555;border-radius:6px;padding:8px 12px;margin:8px 0}
+.fn.s{border-left-color:#e0a800}.fn.a{border-left-color:#c2335c}
+.fn .fname{font-size:21px;font-weight:700}.fn .via{font-size:13px;color:#777;margin-left:10px}
+.fn p{margin:4px 0 0!important}
 .ex{background:#fff;border:1px solid #d3d6dc;border-radius:10px;padding:10px 12px;margin:10px 0}
 .ex .keys{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0;font-size:16px}
 .ex .keys .kc{min-width:34px;padding:2px 7px}
@@ -1150,9 +1154,13 @@ function helpHome(){document.getElementById('hcard').innerHTML=`<p>Zapněte <b>R
  <tr><td><kbd>s</kbd> / <kbd>a</kbd></td><td>SHIFT / ALPHA</td></tr><tr><td><kbd>m</kbd> / <kbd>o</kbd></td><td>MENU / OPTN</td></tr>
  <tr><td><kbd>f</kbd> <kbd>r</kbd> <kbd>q</kbd> <kbd>^</kbd></td><td>zlomek, odmocnina, x², mocnina</td></tr></table>`}
 function showHelp(id){const h=HELP[id],k=KEY[id];
-  let s=`<h3>${chip(id)} ${h[0]!=k[6]?h[0]:''}</h3><p>${h[1]}</p>`;
-  if(k[7]&&h[2])s+=`<p>${chip('shift')} <span class="fx">${k[7]}</span> – ${h[2]}</p>`;
-  if(k[8]&&h[3])s+=`<p>${chip('alpha')} <span class="fx a">${k[8]}</span> – ${h[3]}</p>`;
+  // název funkce výrazně, SHIFT/ALPHA jen jako malá poznámka; z popisu se odstraní zopakovaný název („FACT – …“)
+  const desc=d=>d.replace(/^[^–]{1,25}–\s*/,''),cap=d=>d[0].toUpperCase()+d.slice(1);
+  const fn=(cls,name,via,d)=>`<div class="fn ${cls}"><span class="fname">${name}</span>${via?`<span class="via">${via}</span>`:''}<p>${cap(cls?desc(d):d)}</p></div>`;
+  const keyName=h[0].replace(/\s/g,'')!=k[6].replace(/\s/g,'')?h[0]:'';
+  let s=fn('',chip(id)+(keyName?' '+keyName:''),'',h[1]);
+  if(k[7]&&h[2])s+=fn('s',k[7],`SHIFT + ${k[6]}`,h[2]);
+  if(k[8]&&h[3])s+=fn('a',k[8],`ALPHA + ${k[6]}`,h[3]);
   (h[4]||[]).forEach(([t,seq,r],i)=>s+=`<div class="ex"><b>Příklad:</b> ${t}<div class="keys">${keysHTML(seq)} <span class="arrow">→</span> <b>${r}</b></div><button class="btn" data-ex="${i}">Ukázat na kalkulačce</button></div>`);
   s+='<p class="muted">Pro počítání vypněte Režim nápovědy.</p>';
   const c=document.getElementById('hcard');c.innerHTML=s;tab('n');if(innerWidth<=700)c.scrollIntoView({behavior:'smooth'});
