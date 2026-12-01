@@ -103,6 +103,7 @@ aside{flex:1;min-width:320px;display:flex;flex-direction:column;background:var(-
 .gstep.press{font-size:24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.gstep.press .kc{font-size:26px;padding:4px 14px}
 .gnote{font-size:17px;color:#444;margin:-2px 0 6px 4px}
 .btn:disabled{opacity:.4;cursor:default}
+.adv{display:block;font:700 12px "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#b35c00;margin-bottom:4px}
 .prog{height:6px;background:#ddd;border-radius:3px;overflow:hidden}.prog>div{height:100%;background:#e0a800}
 /* ---------- projector cursor ---------- */
 #halo{position:fixed;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:4px solid rgba(255,200,0,.9);background:rgba(255,212,0,.18);pointer-events:none;z-index:50;display:none}
@@ -677,11 +678,11 @@ H.grid=(id,m)=>{const g=S.grid,pages=Math.ceil(g.items.length/g.per);
 function insTok(t){toCalc();snap();ins(t)}
 // --- CONST (CODATA 2018) ---
 const CONST_CAT=['Univerzální','Elektromag','Atom a jader','Fyzik-chemic','Převz hodnoty','Ostatní'];
-const CONSTS=[
- [['h','6,62607015E-34'],['ħ','1,054571817E-34'],['c<sub>0</sub>','299792458'],['ε<sub>0</sub>','8,8541878128E-12'],['μ<sub>0</sub>','1,25663706212E-6'],['Z<sub>0</sub>','376,730313668'],['G','6,6743E-11'],['l<sub>P</sub>','1,616255E-35'],['t<sub>P</sub>','5,391247E-44']],
- [['μ<sub>N</sub>','5,0507837461E-27'],['μ<sub>B</sub>','9,2740100783E-24'],['e','1,602176634E-19'],['Φ<sub>0</sub>','2,067833848E-15'],['G<sub>0</sub>','7,748091729E-5'],['K<sub>J</sub>','4,835978484E14'],['R<sub>K</sub>','25812,80745']],
- [['m<sub>p</sub>','1,67262192369E-27'],['m<sub>n</sub>','1,67492749804E-27'],['m<sub>e</sub>','9,1093837015E-31'],['m<sub>μ</sub>','1,883531627E-28'],['a<sub>0</sub>','5,29177210903E-11'],['α','7,2973525693E-3'],['r<sub>e</sub>','2,8179403262E-15'],['λ<sub>c</sub>','2,42631023867E-12'],['γ<sub>p</sub>','2,6752218744E8'],['λ<sub>cp</sub>','1,32140985539E-15'],['λ<sub>cn</sub>','1,31959090581E-15'],['R<sub>∞</sub>','10973731,56816'],['μ<sub>p</sub>','1,41060679736E-26'],['μ<sub>e</sub>','-9,2847647043E-24'],['μ<sub>n</sub>','-9,6623651E-27'],['μ<sub>μ</sub>','-4,4904483E-26'],['m<sub>τ</sub>','3,16754E-27']],
- [['u','1,6605390666E-27'],['F','96485,33212'],['N<sub>A</sub>','6,02214076E23'],['k','1,380649E-23'],['V<sub>m</sub>','2,241396954E-2'],['R','8,314462618'],['C<sub>1</sub>','3,741771852E-16'],['C<sub>2</sub>','1,438776877E-2'],['σ','5,670374419E-8']],
+const CONSTS=[ // CODATA 2014 – podle návodu k fx-82CE X
+ [['h','6,62607004E-34'],['ħ','1,0545718E-34'],['c<sub>0</sub>','299792458'],['ε<sub>0</sub>','8,854187817E-12'],['μ<sub>0</sub>','1,2566370614E-6'],['Z<sub>0</sub>','376,730313461'],['G','6,67408E-11'],['l<sub>P</sub>','1,616229E-35'],['t<sub>P</sub>','5,39116E-44']],
+ [['μ<sub>N</sub>','5,050783699E-27'],['μ<sub>B</sub>','9,274009994E-24'],['e','1,6021766208E-19'],['Φ<sub>0</sub>','2,067833831E-15'],['G<sub>0</sub>','7,748091731E-5'],['K<sub>J</sub>','4,835978525E14'],['R<sub>K</sub>','25812,8074555']],
+ [['m<sub>p</sub>','1,672621898E-27'],['m<sub>n</sub>','1,674927471E-27'],['m<sub>e</sub>','9,10938356E-31'],['m<sub>μ</sub>','1,883531594E-28'],['a<sub>0</sub>','5,2917721067E-11'],['α','7,2973525664E-3'],['r<sub>e</sub>','2,8179403227E-15'],['λ<sub>c</sub>','2,4263102367E-12'],['γ<sub>p</sub>','2,6752219E8'],['λ<sub>cp</sub>','1,32140985396E-15'],['λ<sub>cn</sub>','1,31959090481E-15'],['R<sub>∞</sub>','10973731,568508'],['μ<sub>p</sub>','1,4106067873E-26'],['μ<sub>e</sub>','-9,28476462E-24'],['μ<sub>n</sub>','-9,662365E-27'],['μ<sub>μ</sub>','-4,49044826E-26'],['m<sub>τ</sub>','3,16747E-27']],
+ [['u','1,66053904E-27'],['F','96485,33289'],['N<sub>A</sub>','6,022140857E23'],['k','1,38064852E-23'],['V<sub>m</sub>','2,2413962E-2'],['R','8,3144598'],['C<sub>1</sub>','3,74177179E-16'],['C<sub>2</sub>','1,43877736E-2'],['σ','5,670367E-8']],
  [['g','9,80665'],['atm','101325'],['R<sub>K-90</sub>','25812,807'],['K<sub>J-90</sub>','4,835979E14']],
  [['t','273,15']]];
 function constMenu(){openList(CONST_CAT,c=>openGrid(CONSTS[c].map(k=>k[0]),3,i=>insTok('k:'+c+':'+i),constMenu))}
@@ -694,7 +695,7 @@ const CONVS=[
  [...CV('gal(US)','L','3,785411784'),...CV('gal(UK)','L','4,54609')],
  [...CV('oz','g','28,349523125'),...CV('lb','kg','0,45359237')],
  [...CV('atm','Pa','101325'),...CV('mmHg','Pa','133,322387415'),...CV('kgf/cm<sup>2</sup>','Pa','98066,5'),...CV('lbf/in<sup>2</sup>','kPa','6,894757293')],
- [...CV('kgf·m','J','9,80665'),['J▸cal','/4,1868'],['cal▸J','4,1868']],
+ [...CV('kgf·m','J','9,80665'),['J▸cal','/4,1855'],['cal▸J','4,1855']],
  CV('hp','kW','0,73549875'),
  [['°F▸°C','F'],['°C▸°F','C']]];
 function convMenu(){openList(CONV_CAT,c=>openGrid(CONVS[c].map(k=>k[0]),2,i=>insTok('cv:'+c+':'+i),convMenu))}
@@ -1227,10 +1228,27 @@ const GUIDES=[
   ...seg('Spočítáme log 1000 (základ 10).',['log','1','0','0','0','rp','eq|Výsledek 3.']),
   ...seg('Spočítáme log₂ 32 – logaritmus s libovolným základem.',['logb','2|Základ 2.','right|Kurzor přejde k číslu.','3','2','eq|Výsledek 5.'])],
   p:[['Spočítejte log₃ 81.',4],['Spočítejte log 0,01.',-2]]},
- {g:'Goniometrie',title:'Stupně a radiány',steps:[
+ {g:'Čísla a zápis',title:'Technický zápis (ENG)',steps:[
+  ...seg('Odpor 47 000 Ω zapíšeme tak, aby exponent byl násobek 3 (k = 10³).',['4','7','0','0','0','eng|47×10³ Ω = 47 kΩ.']),
+  ...seg('Proud 0,0032 A převedeme na mA a µA.',['0','dot','0','0','3','2','eng|3,2×10⁻³ A = 3,2 mA.','eng|3200×10⁻⁶ A = 3200 µA.','shift','eng|← vrátí zpět 3,2×10⁻³.'])],
+  p:[['Zapište 0,000045 F v technickém tvaru (ENG).',0.000045,'eng'],['Zapište 2 500 000 W v technickém tvaru (ENG).',2.5e6,'eng']]},
+ {g:'Čísla a zápis',title:'Absolutní hodnota',steps:[
+  ...seg('Spočítáme |2 − 7| · 2.',['abs|Vloží se šablona | |.','2','sub','7','right|Kurzor opustí absolutní hodnotu.','mul','2','eq|Výsledek 10.'])],
+  p:[['Spočítejte |−3 − 5| + |2 − 9|.',15]]},
+ {g:'Goniometrie',title:'Nastavení stupně / radiány',steps:[
   ...seg('Přepneme na radiány (SETUP → Jednotka úhlu → Radián).',['shift','menu|Otevře se nastavení SETUP.','2|Jednotka úhlu.','2|Radián – nahoře svítí R.']),
   ...seg('Přepneme zpět na stupně.',['shift','menu','2','1|Stupeň – nahoře svítí D.']),
   info('Před každým výpočtem s úhly zkontrolujte písmeno <b>D</b> / <b>R</b> nahoře na displeji.')]},
+ {g:'Goniometrie',title:'Převod stupně ⇔ radiány',steps:[
+  ...seg('Převedeme π/3 radiánu na stupně. Kalkulačka je ve stupních (D), úhel označíme jako radiány.',['lp','shift','exp|π','div','3','rp','optn|Nabídka OPTN.','2|Jednotka úhlu.','2|r = radiány.','eq|Výsledek 60 (stupňů).']),
+  ...seg('Převedeme 45° na radiány. Nejdřív přepneme kalkulačku na radiány.',['shift','menu','2','2|Nahoře svítí R.']),
+  ...seg('Zapíšeme 45 a označíme ho jako stupně.',['4','5','optn','2','1|° = stupně.','eq|Výsledek π/4 (radiánů).']),
+  ...seg('Vrátíme kalkulačku na stupně.',['shift','menu','2','1|Nahoře svítí D.'])],
+  p:[['Kolik stupňů je 2π/3 radiánu?',120],['Kolik stupňů je 1 radián?',180/Math.PI]]},
+ {g:'Goniometrie',title:'Úhel: desetinně ⇔ stupně a minuty',steps:[
+  ...seg('Převedeme 36,5° na stupně a minuty.',['3','6','dot','5','eq|Výsledek 73/2.','dms|Výsledek 36°30′0″.']),
+  ...seg('Převedeme 12°15′ na desetinné číslo. Za stupni i minutami stiskneme °′″.',['1','2','dms','1','5','dms','eq|Výsledek 12°15′0″.','dms|Desetinně 12,25.'])],
+  p:[['Převeďte 48,2° na stupně a minuty (výsledek ve tvaru °′″).',48.2,'dms'],['Převeďte 25°24′ na desetinné číslo.',25.4]]},
  {g:'Goniometrie',title:'sin, cos, tg',steps:[
   ...seg('Spočítáme sin 30°.',['sin','3','0','rp','eq|Výsledek 1/2.']),
   ...seg('Spočítáme tg 45°.',['tg','4','5','rp','eq|Výsledek 1.']),
@@ -1241,6 +1259,10 @@ const GUIDES=[
   ...seg('Najdeme úhel stoupání silnice 3 : 4, tedy tg⁻¹(3 ÷ 4).',['shift','tg','3','div','4','rp','eq|Výsledek 36,87… stupně.']),
   ...seg('Převedeme úhel na stupně, minuty a vteřiny.',['dms|Výsledek 36°52′11,63″.'])],
   p:[['Jaký úhel má tangens 1?',45],['Jaký úhel má kosinus 0,5?',60]]},
+ {g:'Goniometrie',title:'Polární souřadnice (Pol, Rec)',steps:[
+  ...seg('Bod [3; 4]: jak daleko je od počátku a pod jakým úhlem? (Pol je žlutá funkce nad +.)',['shift','add|Pol(','3','shift','rp|Oddělovač ;','4','rp','eq|r = 5; θ = 53,13…°.']),
+  ...seg('Bod ve vzdálenosti 2 pod úhlem 30°: jaké má souřadnice? (Rec je nad −.)',['shift','sub|Rec(','2','shift','rp','3','0','rp','eq|x = √3; y = 1.'])],
+  p:[['Jak daleko od počátku je bod [5; 12]? (Pol, výsledek r)',13],['Rec(10; 60°): jaká je souřadnice x?',5]]},
  {g:'Funkce a tabulka',title:'Zadání funkce f(x)',steps:[
   ...seg('Otevřeme režim Tabulka hodnot.',['menu','3|Na displeji f(x)=.']),
   ...seg('Zadáme f(x) = 2x + 1. Proměnná x je červená funkce nad klávesou ).',['2','alpha','rp|Vloží se x.','add','1','eq|Funkce je potvrzená.']),
@@ -1252,6 +1274,12 @@ const GUIDES=[
   ...seg('Začátek tabulky −1.',['neg','1','eq']),
   ...seg('Konec tabulky 1.',['1','eq']),
   ...seg('Krok 0,5.',['0','dot','5','eq|Tabulka s x = −1; −0,5; 0; 0,5; 1.'])]},
+ {g:'Funkce a tabulka',title:'Dvě funkce f(x), g(x)',steps:[
+  ...seg('Otevřeme Tabulku hodnot a zadáme f(x) = x².',['menu','3','alpha','rp','sq','eq|Objeví se g(x)=.']),
+  ...seg('Zadáme g(x) = 2x + 3.',['2','alpha','rp','add','3','eq|Objeví se rozsah tabulky.']),
+  ...seg('Rozsah: začátek −1, konec 4, krok 1.',['neg','1','eq','4','eq','eq|Tabulka má sloupce x, f(x), g(x).']),
+  ...seg('Projdeme tabulku a hledáme, kde jsou f(x) a g(x) stejné.',['down','down','down','down|Pro x = 3 je f = g = 9.']),
+  info('Funkce mají stejnou hodnotu pro x = −1 a x = 3 – tam se grafy protínají.')]},
  {g:'Paměť',title:'Proměnné (STO a ALPHA)',steps:[
   ...seg('Uložíme číslo 12 do proměnné A (A je červené písmeno nad (−)).',['1','2','sto|Na displeji svítí STO.','neg|12 je uloženo v A.']),
   ...seg('Spočítáme A · 3.',['alpha','neg|Vloží se A.','mul','3','eq|Výsledek 36.']),
@@ -1271,7 +1299,39 @@ const GUIDES=[
   ...seg('Vložíme tíhové zrychlení g (CONST je žlutá funkce nad 7).',['shift','7|Seznam skupin konstant.','down|Druhá stránka.','1|Převz hodnoty.','1|Vloží se g.']),
   ...seg('Spočítáme tíhu tělesa 5 kg.',['mul','5','eq|Výsledek je zlomek.','sd|Desetinně 49,03325 N.'])],
   p:[['Spočítejte tíhu tělesa o hmotnosti 12 kg (konstanta g).',12*9.80665]]},
+ {g:'Další funkce',title:'Náhodná čísla',steps:[
+  ...seg('Hod kostkou: náhodné celé číslo 1 až 6 (RanInt# je červená funkce nad ,).',['alpha','dot|RanInt#(','1','shift','rp|Oddělovač ;','6','rp','eq|Náhodné číslo 1–6.','eq|Další hod – = výpočet zopakuje.']),
+  ...seg('Náhodné číslo mezi 0 a 1 (Ran# je žlutá funkce nad ,).',['shift','dot','eq|Např. 0,374 (zobrazí se jako zlomek).'])]},
 ];
+// pokročilá úloha ke každému procvičování
+const ADV={
+ 'Zlomky':['Spočítejte (2/3 + 3/4) ÷ (5/6 − 1/4).',17/7],
+ 'Smíšené číslo':['Spočítejte 2 1/3 · 1 1/2 − 1 3/4.',7/4],
+ 'Zlomek ⇔ desetinné číslo (S⇔D)':['Kolik je 0,375 + 1/8?',0.5],
+ 'Záporná čísla (−)':['Spočítejte (−2)³ − (−3)² · (−1).',1],
+ 'Ans – poslední výsledek':['Spočítejte 2⁵, výsledek vynásobte 3 a pak od něj odečtěte 16 – navazujícími výpočty s Ans.',80],
+ 'Oprava výrazu (◀ ▶ DEL)':['Napište 25 × 4 − 18 ÷ 3, opravte 4 na 6 a 18 na 12 a spočítejte.',146],
+ 'Rozklad na prvočísla (FACT)':['Rozložte na prvočísla číslo 1 001 000.',1001000,'fact'],
+ 'Procenta':['Cena 800 Kč vzrostla o 25 % a pak klesla o 20 %. Jaká je výsledná cena?',800],
+ 'Zápis v exponentu (×10ˣ)':['Světlo urazí 3·10⁸ m za sekundu. Kolik metrů urazí za rok (365 dní)?',3e8*365*24*3600],
+ 'Stupně, minuty, vteřiny':['Spočítejte (12°35′ + 8°47′) · 2 (výsledek ve tvaru °′″).',(12+35/60+8+47/60)*2,'dms'],
+ 'Technický zápis (ENG)':['Spočítejte napětí U = 4,7 kΩ · 2,2 mA a zapište ho v technickém tvaru (ENG).',4700*0.0022,'eng'],
+ 'Absolutní hodnota':['Jaká je vzdálenost bodů −4,5 a 2,3 na číselné ose? (|a − b|)',6.8],
+ 'Druhá odmocnina':['Spočítejte √(3² + 4²) · √8.',10*Math.SQRT2],
+ 'Mocniny (x², x³, xⁿ)':['Spočítejte (2³)² · 2⁻⁴.',4],
+ 'Třetí a n-tá odmocnina':['Spočítejte ∛(−125) + ⁴√16.',-3],
+ 'Logaritmy':['Spočítejte log₂ 8 + log 1000 − ln e².',4],
+ 'Převod stupně ⇔ radiány':['Kolik radiánů je 150°? (přepněte kalkulačku na radiány)',5*Math.PI/6],
+ 'Úhel: desetinně ⇔ stupně a minuty':['Spočítejte sin 25°24′ (úhel zadejte přes °′″).',Math.sin(25.4*Math.PI/180)],
+ 'sin, cos, tg':['Spočítejte sin² 30° + cos² 30°.',1],
+ 'Úhel z hodnoty (sin⁻¹, tg⁻¹)':['Žebřík dlouhý 5 m je opřený ve výšce 4 m. Jaký úhel svírá se zemí? (sin⁻¹(4÷5))',Math.asin(0.8)*180/Math.PI],
+ 'Polární souřadnice (Pol, Rec)':['Síla 50 N působí pod úhlem 35°. Jaká je její vodorovná složka? (Rec, výsledek x)',50*Math.cos(35*Math.PI/180)],
+ 'Proměnné (STO a ALPHA)':['Uložte 3 do A a 4 do B a spočítejte √(A² + B²).',5],
+ 'Faktoriál a kombinace':['Kolika způsoby lze z 10 lidí vybrat předsedu a ze zbylých 9 tříčlennou komisi?',840],
+ 'Převody jednotek (CONV)':['Tlak 760 mmHg převeďte na pascaly.',760*133.322387415],
+ 'Fyzikální konstanty (CONST)':['Energie fotonu E = h·c ÷ λ pro λ = 500·10⁻⁹ m (konstanty h a c₀).',6.62607004e-34*299792458/5e-7],
+};
+GUIDES.forEach(g=>{const a=ADV[g.title];if(g.p&&a)g.p.push([a[0],a[1],a[2],true])});
 let G=null,PR=null;
 const gbox=document.getElementById('gbox');
 function guideList(){G=null;PR=null;mark(null);
@@ -1309,7 +1369,7 @@ function guideDone(){const g=G.g;mark(null);G=null;
   document.getElementById('grst').onclick=()=>startGuideObj(g);document.getElementById('gend').onclick=endSession}
 function practiceShow(msg=''){const t=PR.g.p[PR.i],last=PR.i==PR.g.p.length-1;
   gbox.innerHTML=`<h3>Procvičování: ${PR.g.title}</h3><div class="muted">Úloha ${PR.i+1} z ${PR.g.p.length} – počítejte na kalkulačce, pak klikněte na Zkontrolovat.</div>
-   <div class="gstep">${t[0]}</div><div id="prmsg">${msg}</div>
+   <div class="gstep">${t[3]?'<span class="adv">Pokročilá úloha</span>':''}${t[0]}</div><div id="prmsg">${msg}</div>
    <div class="row"><button class="btn pri" id="pchk">Zkontrolovat</button>${last?'':'<button class="btn" id="pnext">Další úloha</button>'}<button class="btn" id="gend">Ukončit</button></div>`;
   document.getElementById('pchk').onclick=practiceCheck;
   const n=document.getElementById('pnext');if(n)n.onclick=()=>{PR.i++;practiceShow()};
@@ -1317,9 +1377,10 @@ function practiceShow(msg=''){const t=PR.g.p[PR.i],last=PR.i==PR.g.p.length-1;
 function practiceCheck(){const t=PR.g.p[PR.i],m=document.getElementById('prmsg');
   if(S.scr!='calc'||!S.showRes){m.innerHTML='<p class="bad">Nejdřív výpočet dokončete klávesou =.</p>';return}
   const v=S.res.v.pair?S.res.v.pair[0]:S.res.v;
-  const ok=Math.abs(v.x-t[1])<=1e-6*Math.max(1,Math.abs(t[1]))&&(t[2]!='fact'||S.res.view=='fact');
-  m.innerHTML=ok?`<p class="ok">Správně!${PR.i==PR.g.p.length-1?' To byla poslední úloha.':''}</p>`
-    :`<p class="bad">Zatím ne.${t[2]=='fact'&&Math.abs(v.x-t[1])<1e-9?' Číslo je správně, ale ještě ho rozložte (SHIFT °′″).':' Zkontrolujte zadání a zkuste to znovu.'}</p>`}
+  const num=Math.abs(v.x-t[1])<=1e-6*Math.max(1,Math.abs(t[1])),form=!t[2]||S.res.view==t[2];
+  const hint={fact:'ještě ho rozložte (SHIFT °′″)',dms:'ještě ho převeďte na stupně a minuty (°′″)',eng:'ještě ho převeďte do technického tvaru (ENG)'};
+  m.innerHTML=num&&form?`<p class="ok">Správně!${PR.i==PR.g.p.length-1?' To byla poslední úloha.':''}</p>`
+    :`<p class="bad">Zatím ne. ${num?'Číslo je správně, ale '+hint[t[2]]+'.':'Zkontrolujte zadání a zkuste to znovu.'}</p>`}
 
 /* ---------- hlavní vstup ---------- */
 function flash(id){document.querySelector(`.hk[data-k="${id}"]`).animate([{fill:'rgba(255,212,0,.6)',stroke:'#ffd400',strokeWidth:5},{fill:'rgba(255,212,0,0)',stroke:'rgba(255,212,0,0)',strokeWidth:5}],{duration:350,easing:'ease-out'})}

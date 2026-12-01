@@ -33,7 +33,7 @@ Ověřeno: MENU, SETUP (všechny podnabídky, výzva Pev/Věd/Norm), RESET (vč.
 funkce, jednotka úhlu), Kontrast, RECALL, chyby (matematická, syntaxe, argumentu, rozsahu), statistika (typy, editor,
 OPTN ve výpočtech i editoru, podnabídky, výsledky po stránkách, nápis „Statistika“), hláška po RESET.
 „Statist kalk“ = 2. stránka OPTN v editoru dat (potvrzeno). Odhad: jen CHYBA zásobníku.
-Hodnoty konstant: CODATA 2018.
+Hodnoty konstant: CODATA 2014 (podle PDF návodu), J▸cal při 15 °C (4,1855).
 Neemulováno: QR, INS, jiné jazyky než čeština.
 
 ## Funkce panelu (sekce 13 ve skriptu)
