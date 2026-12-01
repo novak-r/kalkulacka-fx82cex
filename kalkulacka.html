@@ -138,13 +138,13 @@ header button.on{background:#e0a800;color:#111;border-color:#e0a800}
 @media (max-width:700px){
   header{height:46px;padding:0 10px;gap:10px}header h1{font-size:16px;margin:0;white-space:nowrap}
   header .dt,header .dsk{display:none}header .mb{display:inline}header select{padding:3px 6px}
-  #stageWrap{height:calc(100dvh - 46px);width:min(100vw,calc((100dvh - 46px)*.4737));aspect-ratio:auto;padding:2px 0}
+  #stageWrap{height:calc(100svh - 46px);width:min(100vw,calc((100svh - 46px)*.4737));aspect-ratio:auto;padding:2px 0}
   aside{min-height:70vh}.pane{padding:10px 12px}.tabs button{font-size:15px;padding:10px 4px}
   #hist li{font-size:18px}.gstep{font-size:18px;padding:10px 12px;margin:6px 0}.gstep.press{font-size:20px}.goal{font-size:16px;padding:8px 10px}
   .hcard p{font-size:16px}
   /* během návodu: kalkulačka nahoře, pokyn dole – bez rolování */
-  body.guiding #stageWrap{height:calc(58dvh - 46px);width:min(100vw,calc((58dvh - 46px)*.4737))}
-  body.guiding aside{position:fixed;left:0;right:0;bottom:0;height:42dvh;min-height:0;z-index:30;box-shadow:0 -4px 16px rgba(0,0,0,.2)}
+  body.guiding #stageWrap{height:calc(58svh - 46px);width:min(100vw,calc((58svh - 46px)*.4737))}
+  body.guiding aside{position:fixed;left:0;right:0;bottom:0;height:42svh;min-height:0;z-index:30;box-shadow:0 -4px 16px rgba(0,0,0,.2)}
   body.guiding .tabs{display:none}body.guiding .gwarn{min-height:0}body.guiding .pane{padding:6px 12px}body.guiding .prog{display:none}
   body.guiding #gbox h3{font-size:16px;margin:2px 0}body.guiding .row{margin-bottom:4px}body.guiding .btn{padding:6px 10px;font-size:14px}
 }
@@ -976,7 +976,13 @@ function drawHot(){const g=document.getElementById('hot');
   for(const [id,cx,cy,w,h,sh] of KEYS){
     const e=sh=='c'?el('circle',{cx,cy,r:w/2},g):el('rect',{x:cx-w/2,y:cy-h/2,width:w,height:h,rx:sh=='d'?14:8},g);
     e.classList.add('hk');e.dataset.k=id;
-    e.addEventListener('pointerdown',ev=>{ev.preventDefault();if(ev.pointerType=='touch')navigator.vibrate?.(8);press(id)})}}
+    // myš: stisk hned (projektor); dotyk: až při zvednutí prstu, který se nepohnul – při rolování se nic nestiskne
+    e.addEventListener('pointerdown',ev=>{if(ev.pointerType=='touch'){TOUCH={id,x:ev.clientX,y:ev.clientY};return}ev.preventDefault();press(id)});
+    e.addEventListener('pointerup',ev=>{const t=TOUCH;TOUCH=null;if(ev.pointerType!='touch'||!t||t.id!=id)return;
+      if(Math.hypot(ev.clientX-t.x,ev.clientY-t.y)<12){navigator.vibrate?.(8);press(id)}});
+    e.addEventListener('pointercancel',()=>TOUCH=null);
+    e.addEventListener('contextmenu',ev=>ev.preventDefault())}}
+let TOUCH=null;
 function drawVec(){const g=document.getElementById('vec');
   el('rect',{x:268,y:14,width:464,height:972,rx:46,fill:'#2b2c2e',stroke:'#111','stroke-width':4},g);
   el('text',{x:365,y:72,fill:'#e8e8e8','font-size':30,'font-weight':800,'text-anchor':'middle','font-family':'Arial Black,Arial','letter-spacing':2},g,'CASIO');
