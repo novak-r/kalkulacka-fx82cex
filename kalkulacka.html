@@ -17,7 +17,9 @@ main{display:flex;height:calc(100% - 52px)}
 #stageWrap{flex:0 0 auto;height:100%;aspect-ratio:1/2;padding:8px 0}
 #stage{height:100%;width:100%;display:block;touch-action:manipulation;user-select:none}
 .hk{fill:transparent;cursor:pointer}
-.hk:hover{stroke:rgba(255,212,0,.9);stroke-width:3}
+@media (hover:hover){.hk:hover{stroke:rgba(255,212,0,.9);stroke-width:3}}
+#stage{-webkit-touch-callout:none;-webkit-user-select:none}
+header .mb{display:none}
 .hk.target{stroke:#ff3b30;stroke-width:6;animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{stroke-width:12;stroke:#ff9500}}
 body.debug .hk{stroke:#0f0;stroke-width:1.5}
@@ -128,20 +130,35 @@ header button.on{background:#e0a800;color:#111;border-color:#e0a800}
   #p-h::before{content:'Postup na kalkulačce Casio fx-82CE X';display:block;font:700 20px sans-serif;margin-bottom:10px}
   #hist li{break-inside:avoid;opacity:1!important;outline:0!important;background:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media (max-width:900px){main{flex-direction:column;height:auto}#stageWrap{height:92vh;margin:0 auto}aside{min-height:60vh}}
+/* ---------- mobil ---------- */
+@media (max-width:700px){
+  header{height:46px;padding:0 10px;gap:10px}header h1{font-size:16px;margin:0;white-space:nowrap}
+  header .dt,header .dsk{display:none}header .mb{display:inline}header select{padding:3px 6px}
+  #stageWrap{height:calc(100dvh - 46px);width:min(100vw,calc((100dvh - 46px)*.4737));aspect-ratio:auto;padding:2px 0}
+  aside{min-height:70vh}.pane{padding:10px 12px}.tabs button{font-size:15px;padding:10px 4px}
+  #hist li{font-size:18px}.gstep{font-size:18px;padding:10px 12px;margin:6px 0}.gstep.press{font-size:20px}.goal{font-size:16px;padding:8px 10px}
+  .hcard p{font-size:16px}
+  /* během návodu: kalkulačka nahoře, pokyn dole – bez rolování */
+  body.guiding #stageWrap{height:calc(58dvh - 46px);width:min(100vw,calc((58dvh - 46px)*.4737))}
+  body.guiding aside{position:fixed;left:0;right:0;bottom:0;height:42dvh;min-height:0;z-index:30;box-shadow:0 -4px 16px rgba(0,0,0,.2)}
+  body.guiding .tabs{display:none}body.guiding .gwarn{min-height:0}body.guiding .pane{padding:6px 12px}body.guiding .prog{display:none}
+  body.guiding #gbox h3{font-size:16px;margin:2px 0}body.guiding .row{margin-bottom:4px}body.guiding .btn{padding:6px 10px;font-size:14px}
+}
+@media (pointer:coarse){#halo,.ripple{display:none!important}body.big,body.big *{cursor:auto!important}}
 </style>
 </head>
 <body class="big">
 <header>
-  <h1>Casio fx-82CE X – emulátor</h1>
-  <label>Vzhled <select id="skin"><option value="photo">Fotka</option><option value="vec">Kresba</option></select></label>
-  <label><input type="checkbox" id="bigcur" checked> Zvýraznit kurzor</label>
-  <label><input type="checkbox" id="helpmode"> Režim nápovědy</label>
-  <button id="bigbtn" title="Zvětšený displej pro projektor">Velký displej</button>
+  <h1>Casio fx-82CE X<span class="dt"> – emulátor</span></h1>
+  <label><span class="dt">Vzhled</span> <select id="skin"><option value="photo">Fotka</option><option value="vec">Kresba</option></select></label>
+  <label class="dsk"><input type="checkbox" id="bigcur" checked> Zvýraznit kurzor</label>
+  <label><input type="checkbox" id="helpmode"> <span class="dt">Režim nápovědy</span><span class="mb">Nápověda</span></label>
+  <button id="bigbtn" class="dsk" title="Zvětšený displej pro projektor">Velký displej</button>
   <span class="sp"></span>
 </header>
 <main>
   <div id="stageWrap">
-    <svg id="stage" viewBox="262 0 476 1000" preserveAspectRatio="xMidYMid meet">
+    <svg id="stage" viewBox="266 6 468 988" preserveAspectRatio="xMidYMid meet">
       <image id="photo" href="fx-82cex.webp" x="0" y="0" width="1000" height="1000"/>
       <g id="vec"></g>
       <foreignObject x="312" y="157" width="375" height="144"><div xmlns="http://www.w3.org/1999/xhtml" class="lcd" id="lcd"></div></foreignObject>
@@ -955,7 +972,7 @@ function drawHot(){const g=document.getElementById('hot');
   for(const [id,cx,cy,w,h,sh] of KEYS){
     const e=sh=='c'?el('circle',{cx,cy,r:w/2},g):el('rect',{x:cx-w/2,y:cy-h/2,width:w,height:h,rx:sh=='d'?14:8},g);
     e.classList.add('hk');e.dataset.k=id;
-    e.addEventListener('pointerdown',ev=>{ev.preventDefault();press(id)})}}
+    e.addEventListener('pointerdown',ev=>{ev.preventDefault();if(ev.pointerType=='touch')navigator.vibrate?.(8);press(id)})}}
 function drawVec(){const g=document.getElementById('vec');
   el('rect',{x:268,y:14,width:464,height:972,rx:46,fill:'#2b2c2e',stroke:'#111','stroke-width':4},g);
   el('text',{x:365,y:72,fill:'#e8e8e8','font-size':30,'font-weight':800,'text-anchor':'middle','font-family':'Arial Black,Arial','letter-spacing':2},g,'CASIO');
@@ -1138,7 +1155,7 @@ function showHelp(id){const h=HELP[id],k=KEY[id];
   if(k[8]&&h[3])s+=`<p>${chip('alpha')} <span class="fx a">${k[8]}</span> – ${h[3]}</p>`;
   (h[4]||[]).forEach(([t,seq,r],i)=>s+=`<div class="ex"><b>Příklad:</b> ${t}<div class="keys">${keysHTML(seq)} <span class="arrow">→</span> <b>${r}</b></div><button class="btn" data-ex="${i}">Ukázat na kalkulačce</button></div>`);
   s+='<p class="muted">Pro počítání vypněte Režim nápovědy.</p>';
-  const c=document.getElementById('hcard');c.innerHTML=s;tab('n');
+  const c=document.getElementById('hcard');c.innerHTML=s;tab('n');if(innerWidth<=700)c.scrollIntoView({behavior:'smooth'});
   c.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>demo(h[4][+b.dataset.ex][1]))}
 let PLAY=null;
 function demo(seq){helpEl.checked=false;if(G||PR)endSession();clearTimeout(PLAY);
@@ -1334,12 +1351,12 @@ const ADV={
 GUIDES.forEach(g=>{const a=ADV[g.title];if(g.p&&a)g.p.push([a[0],a[1],a[2],true])});
 let G=null,PR=null;
 const gbox=document.getElementById('gbox');
-function guideList(){G=null;PR=null;mark(null);
+function guideList(){G=null;PR=null;mark(null);document.body.classList.remove('guiding');
   let h='<p class="muted">Krátké návody krok za krokem. Klávesa, kterou máte stisknout, bliká červeně. Po návodu si můžete výpočty procvičit.</p><div class="glist">';
   let last='';GUIDES.forEach((g,i)=>{if(g.g!=last){h+=`<h3>${g.g}</h3>`;last=g.g}h+=`<button data-g="${i}"><b>${g.title}</b>${g.steps.length} kroků${g.p?' · procvičování':''}</button>`});
   gbox.innerHTML=h+'</div>';gbox.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>startGuideObj(GUIDES[+b.dataset.g]))}
 function endSession(){clearTimeout(PLAY);G=null;PR=null;endTemp();guideList()}
-function startGuideObj(g){clearTimeout(PLAY);helpEl.checked=false;startTemp(g.start||{});G={g,i:0};PR=null;tab('g');guideShow()}
+function startGuideObj(g){clearTimeout(PLAY);helpEl.checked=false;startTemp(g.start||{});G={g,i:0};PR=null;tab('g');document.body.classList.add('guiding');guideShow()}
 function mark(id){document.querySelectorAll('.hk.target').forEach(e=>e.classList.remove('target'));if(id)document.querySelector(`.hk[data-k="${id}"]`).classList.add('target')}
 function guideShow(warn=''){const g=G.g,s=g.steps[G.i],last=G.i==g.steps.length-1;
   const keys=g.steps.slice(0,G.i).map(x=>x.k).filter(Boolean);
