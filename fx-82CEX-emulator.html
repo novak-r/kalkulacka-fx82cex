@@ -607,7 +607,10 @@ function rowHTML(row,P,cur,top){
   const here=cur&&sameP(cur.path,P);
   if(!row.length&&!top)return `<span class="box">${here?CUR:''}</span>`;
   const C=k=>here&&cur.i==k?CUR:'';
-  const range=(a,b)=>{let h='';
+  const range=(a,b)=>{
+    // osamocená „)“ (levá závorka je mimo tento řádek): natáhne se na výšku obsahu před ní
+    for(let k=a,d=0;k<b;k++){if(OPENS(row[k]))d++;else if(row[k]==')'){if(d)d--;else return `<span class="pg">${range(a,k)}${C(k)}${PAR}</span>`+range(k+1,b)}}
+    let h='';
     for(let i=a;i<b;i++){h+=C(i);const it=row[i];
       if(OPENS(it)){ // obsah závorky obalit, aby se závorky natáhly na výšku obsahu
         let d=1,j=i+1;for(;j<b;j++){if(OPENS(row[j]))d++;else if(row[j]==')'&&--d==0)break}
