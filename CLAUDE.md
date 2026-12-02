@@ -9,7 +9,7 @@ Výukový emulátor pro promítání studentům a domácí procvičování. Vše
 - `fx-82cex.webp` – fotka 1000×1000; souřadnice kláves v `KEYS` jsou v pixelech této fotky.
 
 ## Vývoj
-- Spuštění: `.claude/launch.json` (python http.server na portu 8765); otevřít `/kalkulacka.html`.
+- Spuštění: `.claude/launch.json` (node `.claude/serve.js` na portu 8765 – python http.server v náhledu usekával soubory); otevřít `/kalkulacka.html`.
   Přes `file://` v náhledu aplikace JS neběží.
 - `?test` spustí autotest výpočtů (výsledek v konzoli), `?debug` zobrazí obrysy aktivních ploch kláves.
 - Nový případ do autotestu: pole `cases` v `selfTest()` – sekvence id kláves → očekávaný text displeje.
@@ -45,3 +45,9 @@ Neemulováno: QR, INS, jiné jazyky než čeština.
 
 ## Zveřejnění
 GitHub Pages ze složky `docs/` (větev main). Složka `fotky/` a původní obrázek se do gitu nedávají (.gitignore).
+
+## Další poznámky
+- Odmocnina, závorky a |x| se kreslí SVG křivkou (`SV`, `RAD`, `PAL`/`PAR`, `BAR`) – natáhnou se na výšku obsahu. `rowHTML` obaluje obsah závorek do `.pg`.
+- Zlomek po čísle/proměnné/závorce: `wrapFrac()` přesune hodnotu do čitatele (jako skutečná kalkulačka).
+- Návody jsou v sekcích `SECS` (Obecné, Matematika, Fyzika, Chemie) podle pole `g`. Seznam konstant: `showConsts()` + `CONST_INFO`.
+- Kreslené popisky kláves ve vektorovém vzhledu: `VCUSTOM`.
