@@ -568,6 +568,8 @@ function exHTML(v,lin,mixed){
   srt.forEach((t,j)=>{let a=t.n*(D/t.d);if(allNeg)a=-a;tot+=dg(a)+(t.r==1n?0:dg(t.r));
     num+=(a<0n?'−':j?'+':'')+(t.r==1n?ab(a):(ab(a)==1n?'':ab(a))+SQ(t.r))});
   if(tot>12)return null;
+  // jako Casio: odmocninový tvar a√b/c jen pro a, c < 100 a b < 1000, jinak desetinné číslo
+  if(D>=100n||ts.some(x=>x.r!=1n&&(x.r>=1000n||ab(x.n*(D/x.d))>=100n)))return null;
   return (allNeg?'−':'')+(D==1n?num:FR(num,D))}
 function dmsHTML(x){const s=x<0?'−':'';let a=Math.abs(x),d=Math.floor(a+1e-12),mf=(a-d)*60,m=Math.floor(mf+1e-9),sec=Math.round((mf-m)*60*100)/100;
   if(sec>=60){sec-=60;m++}if(m>=60){m-=60;d++}return `${s}${d}°${m}′${String(sec).replace('.',',')}″`}
@@ -1065,7 +1067,15 @@ const VCUSTOM={
  log:{shift(g,cx,y){vT(g,cx+1,y,'10',12,VY,'end');vF(g,cx+2.5,y-13,5,5,VY)}},
  ln:{shift(g,cx,y){vT(g,cx,y,'e',12,VY,'end');vF(g,cx+1.5,y-13,5,5,VY)}},
  sd:{shift(g,cx,y,w){const x=cx-w/2+2;vT(g,x,y,'a',11,VY,'start');vFrac(g,x+12,y,'b','c',VY);vT(g,x+23,y-1,'⇔',10,VY);vFrac(g,x+34,y,'d','c',VY)}},
- dms:{main(g,cx,cy,c){vT(g,cx,cy+17,'°  ′  ″',26,c,'middle',{'font-weight':600})}},
+ dms:{main(g,cx,cy,c){vT(g,cx,cy+13,'°  ′  ″',26,c,'middle',{'font-weight':600})}},
+ // odmocniny s vodorovnou čarou nad plným čtverečkem
+ sqrt:{main(g,cx,cy,c){vP(g,`M${cx-15} ${cy+1}l3-2l4 9l5-19h17`,c,2.2);vF(g,cx-1,cy-5,11,11,c)},
+       shift(g,cx,y){vT(g,cx-12,y-8,'3',7.5,VY);vP(g,`M${cx-10} ${y-4}l2.5-1.5l3 5.5l4-13h13`,VY);vF(g,cx+1,y-8,6,6,VY)}},
+ // zlomky: plný obdélníček nad vodorovnou čarou, prázdný pod ní
+ frac:{main(g,cx,cy,c){vF(g,cx-7,cy-12,14,7,c);vP(g,`M${cx-10} ${cy}h20`,c,2);vO(g,cx-7,cy+4,14,7,c)},
+       shift(g,cx,y){vF(g,cx-14,y-9,6,6,VY);vF(g,cx-3,y-13,10,4.5,VY);vP(g,`M${cx-5} ${y-6.5}h14`,VY,1.3);vO(g,cx-3,y-4.5,10,4.5,VY)}},
+ eng:{shift(g,cx,y){vP(g,`M${cx+8} ${y-5}h-15m5-4.5l-5 4.5l5 4.5`,VY,2.2)}},
+ neg:{main(g,cx,cy,c){const e=vT(g,cx,cy+7,'',19,c,'middle',{'font-weight':600});e.innerHTML='(<tspan dy="2">−</tspan><tspan dy="-2">)</tspan>'}},
 };
 
 /* ============================================================
@@ -1464,7 +1474,7 @@ const GUIDES=[
   p:[['Jaká je molární hmotnost CO₂? (C = 12,01; O = 16,00)',44.01],
      ['Kolik gramů jsou 2 mol NaCl? (Na = 22,99; Cl = 35,45)',116.88],
      ['Kolik molů je 50 g CaCO₃? (Ca = 40,08; C = 12,01; O = 16,00)',50/100.09,null,true]]},
- {g:'Plyny a roztoky',title:'Stavová rovnice plynu',steps:[
+ {g:'Molekulová fyzika a termika',title:'Stavová rovnice plynu',steps:[
   info('V = n·R·T / p. Jaký objem zaujímají 2 mol plynu při 25 °C a normálním tlaku?'),
   ...seg('Teplotu převedeme na kelviny: 25 + t (t = 273,15 K je v CONST → Ostatní).',['2','5','add','shift','7','down|Druhá stránka skupin.','2|Ostatní.','1|Vloží se t.','eq|Výsledek 298,15 K.']),
   ...seg('V = 2 · R · Ans ÷ atm (R: CONST → Fyzik-chemic → 6, atm: CONST → Převz hodnoty → 2).',['2','mul','shift','7','4','6|Vloží se R.','mul','ans','div','shift','7','down','1|Převz hodnoty.','2|Vloží se atm.','eq|Výsledek ≈ 0,0489 m³.']),
@@ -1472,17 +1482,90 @@ const GUIDES=[
   p:[['Jaký objem (m³) zaujímá 1 mol plynu při 0 °C a 101 325 Pa? (V = R·T / p)',8.3144598*273.15/101325],
      ['Jaký tlak (Pa) má 0,5 mol plynu v objemu 0,01 m³ při 300 K?',0.5*8.3144598*300/0.01],
      ['Kolik molů plynu je v nádobě 50 dm³ při 20 °C a tlaku 200 kPa? (n = p·V / (R·T))',200000*0.05/(8.3144598*293.15),null,true]]},
- {g:'Plyny a roztoky',title:'pH roztoku',steps:[
+ {g:'Roztoky',title:'pH roztoku',steps:[
   ...seg('pH roztoku s [H⁺] = 3,2·10⁻⁴ mol/dm³: pH = −log[H⁺].',['neg','log','3','dot','2','exp','neg','4','rp','eq|Výsledek ≈ 3,49.']),
   ...seg('Zpětně: [H⁺] při pH 5,5 je 10^(−5,5) (žlutá funkce 10■ nad log).',['shift','log','neg','5','dot','5','eq|Výsledek ≈ 3,16·10⁻⁶ mol/dm³.'])],
   p:[['Jaké je pH roztoku s [H⁺] = 1·10⁻³ mol/dm³?',3],
      ['Jaká je koncentrace [H⁺] při pH 2,7?',10**-2.7],
      ['Jaké je pH roztoku NaOH o koncentraci 0,01 mol/dm³? (pOH = −log[OH⁻], pH = 14 − pOH)',12,null,true]]},
- {g:'Plyny a roztoky',title:'Koncentrace roztoku',steps:[
+ {g:'Roztoky',title:'Koncentrace roztoku',steps:[
   info('c = m / (M·V). 5,85 g NaCl (M = 58,44 g/mol) je rozpuštěno ve 250 ml roztoku.'),
   ...seg('Celý jmenovatel M·V dáme do závorky, objem v dm³ (0,25).',['5','dot','8','5','div','lp','5','8','dot','4','4','mul','0','dot','2','5','rp','eq|Výsledek je zlomek.','sd|≈ 0,4 mol/dm³.'])],
   p:[['Kolik gramů NaOH (M = 40 g/mol) je potřeba na 500 ml roztoku o c = 0,2 mol/dm³? (m = c·V·M)',4],
      ['Na jaký objem (dm³) je třeba zředit 50 ml roztoku o c = 2 mol/dm³, aby měl c = 0,5 mol/dm³? (c₁·V₁ = c₂·V₂)',0.2,null,true]]},
+
+ // ---------- FYZIKA (další) ----------
+ {g:'Mechanika',title:'Volný pád',steps:[
+  info('Kámen padá z výšky 20 m. Doba pádu t = √(2h / g), rychlost dopadu v = √(2·g·h).'),
+  ...seg('Doba pádu: odmocnina ze zlomku 2·20 / g (g je v CONST → Převz hodnoty → 1).',['sqrt','frac|Zlomek pod odmocninou.','2','mul','2','0','down','shift','7','down|Druhá stránka skupin.','1|Převz hodnoty.','1|Vloží se g.','eq|Výsledek ≈ 2,02 s.']),
+  ...seg('Rychlost dopadu v = √(2·g·h).',['sqrt','2','mul','shift','7','down','1','1','mul','2','0','eq|Výsledek ≈ 19,8 m/s.'])],
+  p:[['Jak dlouho (s) padá těleso z výšky 45 m? (g z CONST)',Math.sqrt(90/9.80665)],
+     ['Jakou rychlostí (m/s) dopadne těleso z výšky 5 m?',Math.sqrt(2*9.80665*5)],
+     ['Z jaké výšky (m) padalo těleso, které dopadlo rychlostí 30 m/s? (h = v² / (2g))',900/(2*9.80665),null,true]]},
+ {g:'Mechanika',title:'Matematické kyvadlo',steps:[
+  info('Perioda kyvadla T = 2π·√(l / g). Spočítáme ji pro kyvadlo dlouhé 1 m.'),
+  ...seg('Napíšeme 2π (π je žlutá funkce nad ×10ˣ).',['2','shift','exp|π']),
+  ...seg('Vynásobíme odmocninou ze zlomku 1 / g.',['sqrt','frac','1','down','shift','7','down','1','1|Vloží se g.','eq|Výsledek ≈ 2,006 s.'])],
+  p:[['Jaká je perioda (s) kyvadla dlouhého 2,5 m?',2*Math.PI*Math.sqrt(2.5/9.80665)],
+     ['Jak dlouhé (m) musí být kyvadlo s periodou přesně 1 s? (l = g·T² / (4π²))',9.80665/(4*Math.PI**2),null,true]]},
+ {g:'Mechanika',title:'Skládání kolmých sil',steps:[
+  info('Na těleso působí dvě kolmé síly F₁ = 30 N a F₂ = 40 N. Výslednice F = √(F₁² + F₂²).'),
+  ...seg('Výslednice F = √(30² + 40²).',['sqrt','3','0','sq','add','4','0','sq','eq|Výsledek 50 N.']),
+  ...seg('Úhel výslednice od síly F₁: α = tg⁻¹(40 ÷ 30).',['shift','tg','4','0','div','3','0','rp','eq|Výsledek ≈ 53,13°.'])],
+  p:[['Jaká je výslednice kolmých sil 12 N a 5 N?',13],
+     ['Loďka pluje rychlostí 3 m/s kolmo na proud řeky 1,2 m/s. Jakou rychlostí (m/s) se pohybuje vůči břehu?',Math.sqrt(9+1.44),null,true]]},
+ {g:'Mechanika',title:'První kosmická rychlost',steps:[
+  info('Rychlost družice těsně nad Zemí: v = √(G·M / R), M = 5,97·10²⁴ kg, R = 6,378·10⁶ m.'),
+  ...seg('Odmocnina ze zlomku. V čitateli G (CONST → Univerzální → 7) krát hmotnost Země.',['sqrt','frac','shift','7','1','7|Vloží se G.','mul','5','dot','9','7','exp','2','4']),
+  ...seg('Ve jmenovateli poloměr Země.',['down','6','dot','3','7','8','exp','6','eq|Výsledek ≈ 7 904 m/s.']),
+  ...seg('Převedeme na km/s.',['div','1','0','0','0','eq|Výsledek ≈ 7,9 km/s.'])],
+  p:[['Jakou rychlostí (m/s) obíhá družice ve výšce 400 km nad Zemí? (r = 6,778·10⁶ m)',Math.sqrt(6.67408e-11*5.97e24/6.778e6)],
+     ['Jaká je druhá kosmická rychlost (m/s) na povrchu Země? (v = √(2·G·M / R))',Math.sqrt(2*6.67408e-11*5.97e24/6.378e6),null,true]]},
+ {g:'Elektřina a světlo',title:'Ohmův zákon a výkon',steps:[
+  info('Žárovka 60 W je připojená na 230 V. Spočítáme proud I = P / U a odpor R = U² / P.'),
+  ...seg('Proud I = 60 ÷ 230.',['6','0','div','2','3','0','eq|Výsledek 6/23 A.','sd|≈ 0,26 A.']),
+  ...seg('Odpor R = 230² ÷ 60.',['2','3','0','sq','div','6','0','eq|Výsledek je zlomek.','sd|≈ 881,7 Ω.']),
+  ...seg('Rezistor 100 Ω má výkon 4 W. Jaké je na něm napětí? U = √(P·R).',['sqrt','4','mul','1','0','0','eq|Výsledek 20 V.'])],
+  p:[['Jaký proud (A) teče rezistorem 50 Ω při napětí 12 V?',0.24],
+     ['Jaký výkon (W) má spotřebič s odporem 20 Ω, kterým teče proud 3 A? (P = R·I²)',180],
+     ['Jaký proud (A) teče rezistorem 8 Ω, který má výkon 2 W? (I = √(P / R))',0.5,null,true]]},
+ {g:'Molekulová fyzika a termika',title:'Rychlost molekul plynu',steps:[
+  info('Střední kvadratická rychlost molekul v = √(3·R·T / M). Spočítáme ji pro dusík (M = 0,028 kg/mol) při 300 K.'),
+  ...seg('Odmocnina ze zlomku, v čitateli 3·R·300 (R je v CONST → Fyzik-chemic → 6).',['sqrt','frac','3','mul','shift','7','4','6|Vloží se R.','mul','3','0','0']),
+  ...seg('Ve jmenovateli molární hmotnost 0,028.',['down','0','dot','0','2','8','eq|Výsledek ≈ 517 m/s.'])],
+  p:[['Jaká je střední kvadratická rychlost (m/s) molekul kyslíku (M = 0,032 kg/mol) při 0 °C (273,15 K)?',Math.sqrt(3*8.3144598*273.15/0.032)],
+     ['Při jaké teplotě (K) mají molekuly dusíku (M = 0,028 kg/mol) rychlost 600 m/s? (T = M·v² / (3R))',0.028*360000/(3*8.3144598),null,true]]},
+ {g:'Jaderná fyzika',title:'Radioaktivní přeměna',steps:[
+  info('Zbývající hmotnost m = m₀·(1/2)^(t / T). Ze 100 g uhlíku ¹⁴C (T = 5 730 let) za 2 000 let.'),
+  ...seg('Napíšeme 100 · (1/2).',['1','0','0','mul','lp','frac','1','down','2','right','rp']),
+  ...seg('Exponent je zlomek 2000 / 5730 – zlomek napíšeme do horního rámečku mocniny.',['pow','frac','2','0','0','0','down','5','7','3','0','eq|Výsledek ≈ 78,5 g.'])],
+  p:[['Kolik procent jódu ¹³¹I (T = 8 dní) zbude po 24 dnech?',12.5],
+     ['Za kolik let klesne aktivita na 10 %, je-li T = 30 let? (t = T·log 0,1 / log 0,5)',30*Math.log(0.1)/Math.log(0.5),null,true]]},
+ // ---------- CHEMIE (další) ----------
+ {g:'Látkové množství',title:'Molární objem plynu',steps:[
+  info('Jaký objem zaujme za normálních podmínek 8 g kyslíku O₂ (M = 32 g/mol)?'),
+  ...seg('Látkové množství n = 8 ÷ 32.',['8','div','3','2','eq|Výsledek 1/4 mol.']),
+  ...seg('V = n · V_m (V_m je v CONST → Fyzik-chemic → 5).',['mul','shift','7','4','5|Vloží se V_m.','eq|Výsledek ≈ 5,6·10⁻³ m³ = 5,6 dm³.'])],
+  p:[['Jaký objem (m³) zaujmou za normálních podmínek 2 mol CO₂?',2*0.022413962],
+     ['Kolik gramů dusíku N₂ (M = 28 g/mol) je v 0,01 m³ za normálních podmínek?',0.01/0.022413962*28,null,true]]},
+ {g:'Roztoky',title:'Směšování roztoků',steps:[
+  info('Smícháme 200 g 30% roztoku a 300 g 10% roztoku. Hmotnostní zlomek w = (m₁·w₁ + m₂·w₂) / (m₁ + m₂).'),
+  ...seg('Čitatel zlomku: 200·0,3 + 300·0,1.',['frac','2','0','0','mul','0','dot','3','add','3','0','0','mul','0','dot','1']),
+  ...seg('Jmenovatel: 200 + 300.',['down','2','0','0','add','3','0','0','eq|Výsledek 9/50.','sd|0,18 = 18 %.'])],
+  p:[['Smícháme 100 g 20% a 400 g 5% roztoku. Jaký je hmotnostní zlomek výsledku (desetinně)?',0.08],
+     ['Kolik gramů vody je třeba přidat ke 150 g 40% roztoku, aby vznikl 25% roztok?',90,null,true]]},
+ {g:'Roztoky',title:'pH slabé kyseliny',steps:[
+  info('Pro slabou kyselinu platí [H⁺] = √(K_a·c). Kyselina octová: K_a = 1,8·10⁻⁵, c = 0,1 mol/dm³.'),
+  ...seg('[H⁺] = √(1,8·10⁻⁵ · 0,1).',['sqrt','1','dot','8','exp','neg','5','mul','0','dot','1','eq|Výsledek ≈ 1,34·10⁻³ mol/dm³.']),
+  ...seg('pH = −log[H⁺], koncentrace je v Ans.',['neg','log','ans','rp','eq|Výsledek ≈ 2,87.'])],
+  p:[['Jaké je pH kyseliny octové o koncentraci 0,01 mol/dm³ (K_a = 1,8·10⁻⁵)?',-Math.log10(Math.sqrt(1.8e-7))],
+     ['Jaké je pH amoniaku o koncentraci 0,05 mol/dm³ (K_b = 1,8·10⁻⁵)? ([OH⁻] = √(K_b·c), pH = 14 + log[OH⁻])',14+Math.log10(Math.sqrt(9e-7)),null,true]]},
+ {g:'Chemické reakce',title:'Výpočet z chemické rovnice',steps:[
+  info('2 H₂ + O₂ → 2 H₂O. Kolik gramů vody vznikne z 10 g vodíku? (M(H₂) = 2,016; M(H₂O) = 18,015)'),
+  ...seg('Látkové množství vodíku n = 10 / 2,016 jako zlomek.',['frac','1','0','down','2','dot','0','1','6','right']),
+  ...seg('Podle rovnice n(H₂O) = n(H₂), vynásobíme molární hmotností vody.',['mul','1','8','dot','0','1','5','eq|Výsledek je zlomek.','sd|≈ 89,36 g.'])],
+  p:[['Kolik gramů CO₂ (M = 44,01) vznikne spálením 24 g uhlíku (M = 12,01)? (C + O₂ → CO₂)',24/12.01*44.01],
+     ['Kolik gramů kyslíku (M = 32,00) je potřeba ke spálení 100 g methanu CH₄ (M = 16,04)? (CH₄ + 2 O₂ → CO₂ + 2 H₂O)',100/16.04*2*32,null,true]]},
 ];
 // pokročilá úloha ke každému procvičování
 const ADV={
@@ -1516,7 +1599,7 @@ GUIDES.forEach(g=>{const a=ADV[g.title];if(g.p&&a)g.p.push([a[0],a[1],a[2],true]
 let G=null,PR=null;
 const gbox=document.getElementById('gbox');
 const SECS={'Obecné':['Základy','Čísla a zápis','Paměť'],'Matematika':['Mocniny a odmocniny','Goniometrie','Funkce a tabulka','Kombinatorika a náhoda'],
-  'Fyzika':['Konstanty a jednotky','Mechanika','Elektřina a světlo'],'Chemie':['Látkové množství','Plyny a roztoky']};
+  'Fyzika':['Konstanty a jednotky','Mechanika','Elektřina a světlo','Molekulová fyzika a termika','Jaderná fyzika'],'Chemie':['Látkové množství','Roztoky','Chemické reakce']};
 let GSEC='Obecné';
 function guideList(){G=null;PR=null;mark(null);document.body.classList.remove('guiding');
   let h='<p class="muted">Krátké návody krok za krokem. Klávesa, kterou máte stisknout, bliká červeně. Po návodu si můžete výpočty procvičit.</p>';
