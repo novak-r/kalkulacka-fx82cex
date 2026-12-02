@@ -1566,6 +1566,25 @@ const GUIDES=[
   ...seg('Podle rovnice n(H₂O) = n(H₂), vynásobíme molární hmotností vody.',['mul','1','8','dot','0','1','5','eq|Výsledek je zlomek.','sd|≈ 89,36 g.'])],
   p:[['Kolik gramů CO₂ (M = 44,01) vznikne spálením 24 g uhlíku (M = 12,01)? (C + O₂ → CO₂)',24/12.01*44.01],
      ['Kolik gramů kyslíku (M = 32,00) je potřeba ke spálení 100 g methanu CH₄ (M = 16,04)? (CH₄ + 2 O₂ → CO₂ + 2 H₂O)',100/16.04*2*32,null,true]]},
+
+ {g:'Kmitání a vlnění',title:'Harmonické kmitání (radiány)',steps:[
+  info('Výchylka y = y_m·sin(ωt), kde ωt je v radiánech. Těleso kmitá s amplitudou 0,05 m a frekvencí 2 Hz (ω = 2πf = 4π rad/s). Jaká je výchylka v čase 0,1 s?'),
+  ...seg('Nejdřív přepneme kalkulačku na radiány (SETUP → Jednotka úhlu → Radián).',['shift','menu|Otevře se SETUP.','2|Jednotka úhlu.','2|Radián – nahoře svítí R.']),
+  ...seg('y = 0,05 · sin(4π · 0,1).',['0','dot','0','5','mul','sin','4','shift','exp|π','mul','0','dot','1','rp','eq|Výsledek ≈ 0,0476 m.']),
+  ...seg('Rychlost v = y_m·ω·cos(ωt) = 0,05 · 4π · cos(4π · 0,1).',['0','dot','0','5','mul','4','shift','exp','mul','cos','4','shift','exp','mul','0','dot','1','rp','eq|Výsledek ≈ 0,194 m/s.']),
+  ...seg('Vrátíme kalkulačku na stupně.',['shift','menu','2','1|Nahoře svítí D.']),
+  info('Pozor: kdybychom zapomněli přepnout na radiány, sin(0,4π) by se počítal ze stupňů a výsledek by byl úplně špatně!')],
+  p:[['Kmitání y = 0,02·sin(10t). Jaká je výchylka (m) v čase t = 0,3 s? (kalkulačka v radiánech)',0.02*Math.sin(3)],
+     ['Jaká je perioda (s) kmitání s úhlovou frekvencí ω = 5π rad/s? (T = 2π / ω)',0.4],
+     ['Těleso kmitá s amplitudou 0,04 m a frekvencí 0,5 Hz, počáteční fáze je π/6. Jaká je výchylka (m) v čase 1,2 s? (y = y_m·sin(2πft + φ₀))',0.04*Math.sin(2*Math.PI*0.5*1.2+Math.PI/6),null,true]]},
+ {g:'Kmitání a vlnění',title:'Hladina intenzity zvuku (dB)',steps:[
+  info('Hladina intenzity L = 10·log(I / I₀), kde I₀ = 10⁻¹² W/m² je práh slyšení.'),
+  ...seg('Hladina zvuku o intenzitě I = 3,2·10⁻⁵ W/m²: L = 10·log(3,2·10⁻⁵ ÷ 10⁻¹²).',['1','0','log','3','dot','2','exp','neg','5','div','1','exp','neg','1','2','rp','eq|Výsledek ≈ 75 dB.']),
+  ...seg('Zpětně: intenzita zvuku o hladině 90 dB je I = 10⁻¹² · 10^(90/10) (10■ je žlutá funkce nad log).',['1','exp','neg','1','2','mul','shift','log','frac|Zlomek v exponentu.','9','0','down','1','0','eq|Výsledek 1/1000 W/m² = 10⁻³ W/m².']),
+  ...seg('Dva stejné zdroje po 70 dB mají dohromady intenzitu 2·10⁻⁵ W/m²: L = 10·log(2·10⁷).',['1','0','log','2','mul','1','0','pow','7','right|Kurzor opustí exponent.','rp','eq|Výsledek ≈ 73 dB – dvojnásobná intenzita přidá jen 3 dB.'])],
+  p:[['Jaká je hladina intenzity (dB) zvuku o intenzitě 10⁻⁶ W/m²?',60],
+     ['Jaká je intenzita (W/m²) zvuku o hladině 120 dB (práh bolesti)?',1],
+     ['Jaká je výsledná hladina (dB) dvou zdrojů 80 dB a 85 dB? (L = 10·log(10^(L₁/10) + 10^(L₂/10)))',10*Math.log10(1e8+10**8.5),null,true]]},
 ];
 // pokročilá úloha ke každému procvičování
 const ADV={
@@ -1599,7 +1618,7 @@ GUIDES.forEach(g=>{const a=ADV[g.title];if(g.p&&a)g.p.push([a[0],a[1],a[2],true]
 let G=null,PR=null;
 const gbox=document.getElementById('gbox');
 const SECS={'Obecné':['Základy','Čísla a zápis','Paměť'],'Matematika':['Mocniny a odmocniny','Goniometrie','Funkce a tabulka','Kombinatorika a náhoda'],
-  'Fyzika':['Konstanty a jednotky','Mechanika','Elektřina a světlo','Molekulová fyzika a termika','Jaderná fyzika'],'Chemie':['Látkové množství','Roztoky','Chemické reakce']};
+  'Fyzika':['Konstanty a jednotky','Mechanika','Kmitání a vlnění','Elektřina a světlo','Molekulová fyzika a termika','Jaderná fyzika'],'Chemie':['Látkové množství','Roztoky','Chemické reakce']};
 let GSEC='Obecné';
 function guideList(){G=null;PR=null;mark(null);document.body.classList.remove('guiding');
   let h='<p class="muted">Krátké návody krok za krokem. Klávesa, kterou máte stisknout, bliká červeně. Po návodu si můžete výpočty procvičit.</p>';
