@@ -58,9 +58,15 @@ body.debug .hk{stroke:#0f0;stroke-width:1.5}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;font-size:.92em}
 .fr>span{display:block;padding:0 2px;line-height:1.05}
 .fr>span:first-child{border-bottom:2px solid var(--ink)}
-.sq{display:inline-flex;align-items:stretch;vertical-align:middle}
-.sq .rs{font-size:1.1em;line-height:1;transform:scaleY(1.05)}
-.sq .sa{border-top:2px solid var(--ink);padding:0 1px;margin-left:-1px}
+.sq{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 1px}
+.sq .rs{width:.55em;flex:none;overflow:visible;margin-right:-1px}
+.sq .sa{border-top:2px solid var(--ink);padding:2px 2px 0;display:inline-flex;align-items:center}
+.pg{display:inline-flex;align-items:center;vertical-align:middle}
+.pg>.pp{align-self:stretch;width:.34em;flex:none;overflow:visible}
+.pg>.pp.bar{width:.22em}
+.rs,.pp{position:relative;display:block}.rs>svg,.pp>svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.lcd .logo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 66px/1 "Arial Black",Arial,sans-serif;color:#1d2d6e;letter-spacing:1px}
+.lcd .logo sup{font:700 12px Arial;margin-left:3px}
 sup{font-size:.62em;vertical-align:.75em;line-height:0}
 sub{font-size:.6em;line-height:0}
 .ix{margin-right:-5px}
@@ -127,6 +133,9 @@ body.big,body.big *{cursor:var(--cur) 6 4,auto!important}
 .fn.s{border-left-color:#e0a800}.fn.a{border-left-color:#c2335c}
 .fn .fname{font-size:21px;font-weight:700}.fn .via{font-size:13px;color:#777;margin-left:10px}
 .fn p{margin:4px 0 0!important}
+.ctab{border-collapse:collapse;width:100%;font-size:14px;margin-bottom:6px}.ctab th,.ctab td{border-bottom:1px solid #dde;padding:3px 6px;text-align:left;vertical-align:top}.ctab th{font-size:12px;color:#666}
+.ctab td:first-child{font-weight:700;width:52px}.ctab td:nth-child(4){white-space:nowrap}
+.secs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
 .ex{background:#fff;border:1px solid #d3d6dc;border-radius:10px;padding:10px 12px;margin:10px 0}
 .ex .keys{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0;font-size:16px}
 .ex .keys .kc{min-width:34px;padding:2px 7px}
@@ -137,7 +146,11 @@ header button.on{background:#e0a800;color:#111;border-color:#e0a800}
 #bigLcd .lcd{transform-origin:0 0}
 #bigLcd .x{position:absolute;right:6px;top:2px;color:#ddd;background:none;border:0;font-size:22px;cursor:pointer}
 .kbd td{padding:3px 10px 3px 0;font-size:15px}.kbd kbd{background:#fff;border:1px solid #bbb;border-radius:4px;padding:1px 6px;font:600 14px monospace}
-@media print{header,#stageWrap,.tabs,#p-h .row,#p-n,#p-g,#halo,#bigLcd{display:none!important}
+#printLcd{display:none}
+@media print{header,#stageWrap,.tabs,#p-h .row,#p-h .hint,#sharebox,#p-n,#p-g,#halo,#bigLcd{display:none!important}
+  html,body,main,aside{background:#fff!important}
+  #printLcd{display:block;margin-top:24px;break-inside:avoid}#printLcd .plt{font:700 16px sans-serif;margin:0 0 8px}
+  #printLcd .plw{display:inline-block;zoom:1.6;background:#161616;padding:8px;border-radius:8px}
   main,aside{display:block;height:auto;border:0;background:#fff}#p-h{display:block!important;overflow:visible}
   #p-h::before{content:'Postup na kalkulačce Casio fx-82CE X';display:block;font:700 20px sans-serif;margin-bottom:10px}
   #hist li{break-inside:avoid;opacity:1!important;outline:0!important;background:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -184,8 +197,9 @@ header{padding-top:env(safe-area-inset-top)}
     <div class="pane on" id="p-h">
       <div class="row"><button class="btn" id="clr">Vyčistit historii</button><button class="btn" id="share">Odkaz na postup</button><button class="btn" id="print">Vytisknout</button></div>
       <div id="sharebox"></div>
-      <p class="muted">Kliknutím na řádek vrátíte kalkulačku do stavu po tomto kroku.</p>
+      <p class="muted hint">Kliknutím na řádek vrátíte kalkulačku do stavu po tomto kroku.</p>
       <ol id="hist"></ol>
+      <div id="printLcd"></div>
     </div>
     <div class="pane" id="p-n"><div class="hcard" id="hcard"></div></div>
     <div class="pane" id="p-g"><div id="gbox"></div></div>
@@ -520,7 +534,10 @@ function rnd(a){const f=S.set.fmt;let s;
    6. FORMÁTOVÁNÍ VÝSLEDKŮ
    ============================================================ */
 const FR=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
-const SQ=r=>`<span class="sq"><span class="rs">√</span><span class="sa">${r}</span></span>`;
+// odmocnina a závorky jako křivky – roztáhnou se na celou výšku obsahu (např. přes zlomek)
+const SV=(c,d)=>`<span class="${c}"><svg viewBox="0 0 10 100" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></span>`;
+const RAD=SV('rs','M0 66 L3 59 L5.5 98 L10 1'),PAL=SV('pp','M8 1 Q0 50 8 99'),PAR=SV('pp','M2 1 Q10 50 2 99'),BAR=SV('pp bar','M5 1 V99');
+const SQ=r=>`<span class="sq">${RAD}<span class="sa">${r}</span></span>`;
 const grp=s=>S.set.sep?s.replace(/\B(?=(\d{3})+(?!\d))/g,' '):s;
 const supE=e=>`<span class="e10">×10</span><sup>${e<0?'−'+(-e):e}</sup>`;
 function numHTML(x,fmt=S.set.fmt,sig=10){
@@ -583,15 +600,21 @@ function tokHTML(t){if(t in DISP)return DISP[t];const [p,c,i]=t.split(':');
   if(p=='st'&&c!=null)return sd(t.slice(3));
   return t}
 const sameP=(a,b)=>a.length==b.length&&a.every((x,i)=>x[0]==b[i][0]&&x[1]==b[i][1]);
+const OPENS=t=>typeof t=='string'&&t.endsWith('(');
 function rowHTML(row,P,cur,top){
   const here=cur&&sameP(cur.path,P);
   if(!row.length&&!top)return `<span class="box">${here?CUR:''}</span>`;
-  let h='';
-  row.forEach((it,i)=>{if(here&&cur.i==i)h+=CUR;h+=typeof it=='string'?tokHTML(it):nodeHTML(it,P,i,cur)});
-  if(here&&cur.i==row.length)h+=CUR;
-  return h}
+  const C=k=>here&&cur.i==k?CUR:'';
+  const range=(a,b)=>{let h='';
+    for(let i=a;i<b;i++){h+=C(i);const it=row[i];
+      if(OPENS(it)){ // obsah závorky obalit, aby se závorky natáhly na výšku obsahu
+        let d=1,j=i+1;for(;j<b;j++){if(OPENS(row[j]))d++;else if(row[j]==')'&&--d==0)break}
+        const lab=tokHTML(it);h+=lab.slice(0,lab.lastIndexOf('('))+`<span class="pg">${PAL}${range(i+1,j)}${j<b?C(j)+PAR:''}</span>`;i=j;continue}
+      h+=typeof it=='string'?tokHTML(it):nodeHTML(it,P,i,cur)}
+    return h};
+  return range(0,row.length)+C(row.length)}
 function nodeHTML(nd,P,i,cur){const s=k=>rowHTML(nd.s[k],P.concat([[i,k]]),cur);
-  const sq=x=>`<span class="sq"><span class="rs">√</span><span class="sa">${x}</span></span>`;
+  const sq=SQ;
   switch(nd.k){
     case 'frac':return FR(s(0),s(1));
     case 'mixed':return s(0)+FR(s(1),s(2));
@@ -599,8 +622,8 @@ function nodeHTML(nd,P,i,cur){const s=k=>rowHTML(nd.s[k],P.concat([[i,k]]),cur);
     case 'cbrt':return `<sup class="ix">3</sup>`+sq(s(0));
     case 'root':return `<sup class="ix">${s(0)}</sup>`+sq(s(1));
     case 'pow':return `<sup>${s(0)}</sup>`;
-    case 'logb':return `log<sub>${s(0)}</sub>(${s(1)})`;
-    case 'abs':return `|${s(0)}|`}}
+    case 'logb':return `log<sub>${s(0)}</sub><span class="pg">${PAL}${s(1)}${PAR}</span>`;
+    case 'abs':return `<span class="pg">${BAR}${s(0)}${BAR}</span>`}}
 const edHTML=(ed,withCur,pre='',post='')=>`<div class="in" id="inl"><span class="w">${pre}${rowHTML(ed.row,[],withCur?{path:ed.path,i:ed.i}:null,true)}${post}</span></div>`;
 
 /* ============================================================
@@ -856,9 +879,19 @@ function items(id,m){const k=id+(m?'.'+m:''),lin=S.set.io>=2;
   if(k=='ln.s')return ['e',lin?'^(':node('pow',1)];
   return null}
 function insertKey(id,m){const its=items(id,m);if(!its)return false;snap();
+  const isFrac=typeof its[0]=='object'&&its[0].k=='frac';
   if(S.scr=='calc'&&S.showRes){S.showRes=false;S.hi=S.hist.length;const f=its[0];
-    const cont=ANS_CONT.has(f)||(typeof f=='object'&&f.k=='pow');S.ed.row=[];S.ed.path=[];S.ed.i=0;if(cont)ins('Ans')}
+    const cont=ANS_CONT.has(f)||(typeof f=='object'&&(f.k=='pow'||f.k=='frac'));S.ed.row=[];S.ed.path=[];S.ed.i=0;if(cont)ins('Ans')}
+  if(isFrac&&wrapFrac())return true;
   its.forEach(ins);return true}
+// jako skutečná kalkulačka: číslo (proměnná, závorka) před kurzorem se přesune do čitatele, kurzor skočí do jmenovatele
+function wrapFrac(){const ed=S.ed,r=getRow(ed);let a=ed.i;if(!a)return false;
+  const prev=r[a-1],num=x=>typeof x=='string'&&/^[0-9,]$/.test(x);
+  if(num(prev))while(a>0&&num(r[a-1]))a--;
+  else if(prev==')'){let d=1;a--;while(a>0&&d){a--;if(r[a]==')')d++;else if(OPENS(r[a]))d--}if(d)return false}
+  else if(typeof prev=='string'&&(['Ans','π','e',...VARN].includes(prev)||prev.startsWith('k:')))a--;
+  else return false;
+  const nd=node('frac',2);nd.s[0]=r.splice(a,ed.i-a);r.splice(a,0,nd);ed.path.push([a,1]);ed.i=0;return true}
 function editKey(id,m){ // společné úpravy (výpočty i tabulka)
   switch(id+(m?'.'+m:'')){
     case 'left':left();return true;case 'right':right();return true;
@@ -968,11 +1001,11 @@ H.tv=(id,m)=>{if(tabCommon(id,m))return;const t=S.tab,n=t.data.rows.length,cols=
   if(t.sel[0]<t.top)t.top=t.sel[0];if(t.sel[0]>t.top+3)t.top=t.sel[0]-3};
 
 function doKey(id){
-  if(S.off){if(id=='on'){S.off=false;S.shift=S.alpha=false;home()}return}
+  if(S.off){if(id=='on'){S.off=S.offLogo=false;S.shift=S.alpha=false;S.hist=[];S.hi=-1;home();if(S.scr=='calc'){S.ed.row=[];curEnd(S.ed);S.showRes=false}}return}
   if(id=='shift'){S.shift=!S.shift;S.alpha=false;return}
   if(id=='alpha'){S.alpha=!S.alpha;S.shift=false;return}
   const m=S.shift?'s':S.alpha?'a':'';S.shift=S.alpha=false;
-  if(id=='ac'&&m=='s'){S.off=true;S.sto=false;return}
+  if(id=='ac'&&m=='s'){S.off=S.offLogo=true;S.sto=false;clearTimeout(S.offT);S.offT=setTimeout(()=>{S.offLogo=false;render()},1500);return}
   if(id=='on'){S.sto=false;home();if(S.scr=='calc'){S.ed.row=[];curEnd(S.ed);S.showRes=false}return}
   try{(H[S.scr]||H.calc)(id,m)}
   catch(e){if(e&&e.err)showErr(e.err);else{console.error(e);showErr('math')}}}
@@ -1008,12 +1041,32 @@ function drawVec(){const g=document.getElementById('vec');
       el('text',{x:sl?cx-2:cx,y:cy-30,fill:id=='alpha'?'#e0507a':id=='menu'?'#e8e8e8':'#e7c35a','font-size':12,'text-anchor':sl?'end':'middle','font-family':'Arial','font-weight':700},g,lab);
       if(sl)el('text',{x:cx+1,y:cy-30,fill:'#e7c35a','font-size':12,'text-anchor':'start','font-family':'Arial','font-weight':700},g,sl);continue}
     el('rect',{x:cx-w/2,y:cy-h/2,width:w,height:h,rx:9,fill,stroke:'#000','stroke-width':2},g);
-    const lt=el('text',{x:cx,y:cy+(sh=='s'?7:10),fill:tc,'font-size':sh=='s'?19:27,'text-anchor':'middle','font-family':'Arial','font-weight':600},g,lab);
-    if(id=='exp')lt.innerHTML='×10<tspan dy="-10" font-size="17">x</tspan>';
-    // jako na skutečné kalkulačce: žlutá vlevo, červená vpravo (samotný popisek uprostřed)
+    const cu=VCUSTOM[id]||{},y0=cy-h/2-6;
+    if(cu.main)cu.main(g,cx,cy,tc);
+    else{const lt=el('text',{x:cx,y:cy+(sh=='s'?7:10),fill:tc,'font-size':sh=='s'?19:27,'text-anchor':'middle','font-family':'Arial','font-weight':600},g,lab);
+      if(id=='exp')lt.innerHTML='×10<tspan dy="-10" font-size="17">x</tspan>'}
+    // jako na skutečné kalkulačce: žlutá vlevo, červená vpravo; samotný žlutý uprostřed, samotný červený vpravo (kromě :)
     const lf={'font-family':'Arial','font-weight':700,'font-size':sl&&(sl.length>6||al&&sl.length+al.length>7)?10.5:12};
-    if(sl)el('text',{...lf,x:al?cx-w/2+2:cx,y:cy-h/2-6,fill:'#e7c35a','text-anchor':al?'start':'middle'},g,sl.replace('a b/c⇔d/c','ab/c⇔d/c'));
-    if(al)el('text',{...lf,x:sl?cx+w/2-2:cx,y:cy-h/2-6,fill:'#e0507a','text-anchor':sl?'end':'middle'},g,al)}}
+    if(cu.shift)cu.shift(g,cx,y0,w);
+    else if(sl)el('text',{...lf,x:al?cx-w/2+2:cx,y:y0,fill:VY,'text-anchor':al?'start':'middle'},g,sl);
+    const alc=al==':';
+    if(al)el('text',{...lf,x:alc&&!sl?cx:cx+w/2-2,y:y0,fill:'#e0507a','text-anchor':alc&&!sl?'middle':'end'},g,al)}}
+// popisky, které nejdou napsat textem (čtverečky, zlomky, odmocnina) – kreslené ručně
+const VY='#e7c35a';
+const vT=(g,x,y,s,size,fill,anchor='middle',extra={})=>el('text',{x,y,fill,'font-size':size,'text-anchor':anchor,'font-family':'Arial','font-weight':700,...extra},g,s);
+const vF=(g,x,y,w,h,fill)=>el('rect',{x,y,width:w,height:h,fill},g);
+const vO=(g,x,y,w,h,st)=>el('rect',{x,y,width:w,height:h,fill:'none',stroke:st,'stroke-width':1.5},g);
+const vP=(g,d,st,sw=1.5)=>el('path',{d,fill:'none',stroke:st,'stroke-width':sw,'stroke-linejoin':'round'},g);
+const vFrac=(g,x,y,a,b,fill)=>{vT(g,x,y-6,a,8,fill);vP(g,`M${x-3.5} ${y-4.5}h7`,fill,1.2);vT(g,x,y+3,b,8,fill)};
+const VCUSTOM={
+ logb:{main(g,cx,cy,c){vT(g,cx+4,cy+7,'log',19,c,'end',{'font-weight':600});vF(g,cx+6,cy+2,5,5,c);vO(g,cx+13.5,cy-9,6,15,c)}},
+ pow:{main(g,cx,cy,c){vT(g,cx-2,cy+8,'x',22,c,'middle',{'font-family':'Times New Roman','font-style':'italic'});vF(g,cx+5,cy-11,7,7,c)},
+      shift(g,cx,y){vF(g,cx-14,y-13,4.5,4.5,VY);vP(g,`M${cx-13} ${y-4}l2.5-1.5l3 5.5l4-13h15v3`,VY);vO(g,cx-1,y-8,6,7,VY)}},
+ log:{shift(g,cx,y){vT(g,cx+1,y,'10',12,VY,'end');vF(g,cx+2.5,y-13,5,5,VY)}},
+ ln:{shift(g,cx,y){vT(g,cx,y,'e',12,VY,'end');vF(g,cx+1.5,y-13,5,5,VY)}},
+ sd:{shift(g,cx,y,w){const x=cx-w/2+2;vT(g,x,y,'a',11,VY,'start');vFrac(g,x+12,y,'b','c',VY);vT(g,x+23,y-1,'⇔',10,VY);vFrac(g,x+34,y,'d','c',VY)}},
+ dms:{main(g,cx,cy,c){vT(g,cx,cy+17,'°  ′  ″',26,c,'middle',{'font-weight':600})}},
+};
 
 /* ============================================================
    12. RENDER
@@ -1021,9 +1074,9 @@ function drawVec(){const g=document.getElementById('vec');
 const lcd=document.getElementById('lcd');
 function render(){
   S.calcEd=S.mode!='table'&&S.scr=='calc'?S.ed:S.calcEd;
-  lcd.classList.toggle('off',S.off);
+  lcd.classList.toggle('off',S.off&&!S.offLogo);
   lcd.style.setProperty('--o',.55+S.contrast*.05);
-  lcd.innerHTML=S.off?'':`<div class="st">${statusHTML()}</div><div class="mn">${screenHTML()}</div>`;
+  lcd.innerHTML=S.off?(S.offLogo?'<div class="logo">CASIO<sup>®</sup></div>':''):`<div class="st">${statusHTML()}</div><div class="mn">${screenHTML()}</div>`;
   const inl=document.getElementById('inl'),c=inl&&inl.querySelector('.cur');
   if(c){const a=inl.getBoundingClientRect(),b=c.getBoundingClientRect(),sc=a.width/inl.offsetWidth;
     if(b.right>a.right-4)inl.scrollLeft+=(b.right-a.right)/sc+20;if(b.left<a.left)inl.scrollLeft-=(a.left-b.left)/sc+20}
@@ -1044,7 +1097,7 @@ function applyState(o){ // o = objekt ze stateObj() (nebo jeho část); vždy za
   resetTable();S.tab.f.row=o.f||[];curEnd(S.tab.f);S.tab.g.row=o.g||[];curEnd(S.tab.g);if(o.rng)S.tab.rng=o.rng;
   S.stat.type=o.stat?o.stat.type:0;S.stat.rows=o.stat?o.stat.rows:[];S.stat.sel=[0,0];S.stat.top=0;S.stat.buf=null;
   S.mode=o.mode||'calc';S.statBase='se';S.calcEd=S.ed=newEd();S.showRes=false;S.off=false;S.shift=S.alpha=S.sto=false;
-  S.hist=[];S.hi=-1;S.undo=[];S.list=S.grid=S.info=S.prompt=null;home()}
+  S.hist=[];S.hi=-1;S.undo=[];S.list=S.grid=S.info=S.prompt=null;S.offLogo=false;home()}
 const SAVE='fx82cex-stav',skinEl=document.getElementById('skin'),bigEl=document.getElementById('bigcur'),helpEl=document.getElementById('helpmode');
 let TEMP=false; // během návodu, procvičování a sdíleného postupu se neukládá
 function save(){if(TEMP)return;try{localStorage.setItem(SAVE,ser({st:stateObj(),skin:skinEl.value,big:bigEl.checked}))}catch(e){}}
@@ -1074,7 +1127,8 @@ histEl.onclick=e=>{const li=e.target.closest('li');if(li)gotoStep([...histEl.chi
 function recReset(){S.shift=S.alpha=S.sto=false;home();if(S.scr=='calc'){S.ed.row=[];curEnd(S.ed);S.showRes=false}
   REC={base:ser(stateObj()),keys:[]};HPOS=null;histEl.innerHTML='';document.getElementById('sharebox').innerHTML='';render()}
 document.getElementById('clr').onclick=()=>{recReset();save()};
-document.getElementById('print').onclick=()=>{tab('h');print()};
+document.getElementById('print').onclick=()=>{tab('h');
+  document.getElementById('printLcd').innerHTML='<p class="plt">Displej kalkulačky:</p><div class="plw">'+lcd.outerHTML.replace(/ id="[^"]*"/g,'')+'</div>';print()};
 
 /* ---------- sdílení postupu odkazem ---------- */
 const ALPH='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
@@ -1162,7 +1216,23 @@ const HELP={
 };
 for(const d of '123456')HELP[d]=[d,'Číslice '+d+'.'];
 const keysHTML=seq=>{const ks=seq.split(' ');return ks.map((id,i)=>keyHTML(id,modAt(ks,i))).join(' ')};
+
+// názvy a jednotky konstant (pořadí jako CONSTS) – pro seznam v nápovědě
+const CONST_INFO=[
+ [['Planckova konstanta','J·s'],['redukovaná Planckova konstanta','J·s'],['rychlost světla ve vakuu','m/s'],['permitivita vakua','F/m'],['permeabilita vakua','N/A²'],['impedance vakua','Ω'],['gravitační konstanta','m³/(kg·s²)'],['Planckova délka','m'],['Planckův čas','s']],
+ [['jaderný magneton','J/T'],['Bohrův magneton','J/T'],['elementární náboj','C'],['kvantum magnetického toku','Wb'],['kvantum vodivosti','S'],['Josephsonova konstanta','Hz/V'],['von Klitzingova konstanta','Ω']],
+ [['hmotnost protonu','kg'],['hmotnost neutronu','kg'],['hmotnost elektronu','kg'],['hmotnost mionu','kg'],['Bohrův poloměr','m'],['konstanta jemné struktury','–'],['klasický poloměr elektronu','m'],['Comptonova vlnová délka','m'],['gyromagnetický poměr protonu','1/(s·T)'],['Comptonova vlnová délka protonu','m'],['Comptonova vlnová délka neutronu','m'],['Rydbergova konstanta','1/m'],['magnetický moment protonu','J/T'],['magnetický moment elektronu','J/T'],['magnetický moment neutronu','J/T'],['magnetický moment mionu','J/T'],['hmotnost tauonu','kg']],
+ [['atomová hmotnostní konstanta','kg'],['Faradayova konstanta','C/mol'],['Avogadrova konstanta','1/mol'],['Boltzmannova konstanta','J/K'],['molární objem ideálního plynu (0 °C, 101,325 kPa)','m³/mol'],['molární plynová konstanta','J/(mol·K)'],['první radiační konstanta','W·m²'],['druhá radiační konstanta','m·K'],['Stefanova–Boltzmannova konstanta','W/(m²·K⁴)']],
+ [['normální tíhové zrychlení','m/s²'],['normální atmosférický tlak','Pa'],['konvenční von Klitzingova konstanta','Ω'],['konvenční Josephsonova konstanta','Hz/V']],
+ [['0 °C v kelvinech','K']]];
+const sciTxt=s=>{const [m,e]=s.split('E');return m.replace('-','−')+(e?`·10<sup>${e.replace('-','−')}</sup>`:'')};
+function showConsts(){const pages=['','','','','▼ ','▼ '];
+  let s='<p><button class="btn" id="hback">← Zpět</button></p><h3>Konstanty v kalkulačce (SHIFT 7 = CONST)</h3><p class="muted">Hodnoty CODATA 2014 jako ve skutečné fx-82CE X. Vložení: SHIFT 7 → číslo skupiny → klávesa podle sloupce „Klávesa“.</p>';
+  CONSTS.forEach((cat,c)=>{s+=`<h3>${pages[c]}${c<4?c+1:c-3}: ${CONST_CAT[c]}</h3><table class="ctab"><tr><th>Klávesa</th><th>Značka</th><th>Název</th><th>Hodnota</th><th>Jednotka</th></tr>`;
+    cat.forEach(([sym,val],i)=>{const [nm,un]=CONST_INFO[c][i];s+=`<tr><td>${KEYLAB[i]}</td><td><i>${sym}</i></td><td>${nm}</td><td>${sciTxt(val)}</td><td>${un}</td></tr>`});s+='</table>'});
+  const h=document.getElementById('hcard');h.innerHTML=s;tab('n');document.getElementById('hback').onclick=helpHome}
 function helpHome(){document.getElementById('hcard').innerHTML=`<p>Zapněte <b>Režim nápovědy</b> nahoře a klikněte na libovolnou klávesu. Kalkulačka ji nestiskne, jen se tu objeví popis a příklady.</p>
+ <p><button class="btn" id="hconst">Seznam konstant (CONST)</button></p>
  <h3>Ovládání z klávesnice počítače</h3><table class="kbd">
  <tr><td><kbd>0</kbd>–<kbd>9</kbd> <kbd>,</kbd> <kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd> <kbd>(</kbd> <kbd>)</kbd></td><td>číslice a operace</td></tr>
  <tr><td><kbd>Enter</kbd></td><td>=</td></tr><tr><td><kbd>Backspace</kbd></td><td>DEL</td></tr><tr><td><kbd>Esc</kbd></td><td>AC</td></tr>
@@ -1172,7 +1242,7 @@ function helpHome(){document.getElementById('hcard').innerHTML=`<p>Zapněte <b>R
  <h3>Kalkulačka na ploše telefonu</h3>
  <p><b>Android (Chrome):</b> tlačítko <b>Nainstalovat</b> nahoře, nebo nabídka ⋮ → <i>Přidat na plochu</i>.</p>
  <p><b>iPhone (Safari):</b> tlačítko Sdílet ⬆︎ → <i>Přidat na plochu</i>.</p>
- <p class="muted">Pak se kalkulačka otevře přes celou obrazovku jako aplikace a funguje i bez internetu.</p>`}
+ <p class="muted">Pak se kalkulačka otevře přes celou obrazovku jako aplikace a funguje i bez internetu.</p>`;document.getElementById('hconst').onclick=showConsts}
 function showHelp(id){const h=HELP[id],k=KEY[id];
   // název funkce výrazně, SHIFT/ALPHA jen jako malá poznámka; z popisu se odstraní zopakovaný název („FACT – …“)
   const desc=d=>d.replace(/^[^–]{1,25}–\s*/,''),cap=d=>d[0].toUpperCase()+d.slice(1);
@@ -1184,6 +1254,7 @@ function showHelp(id){const h=HELP[id],k=KEY[id];
   (h[4]||[]).forEach(([t,seq,r],i)=>s+=`<div class="ex"><b>Příklad:</b> ${t}<div class="keys">${keysHTML(seq)} <span class="arrow">→</span> <b>${r}</b></div><button class="btn" data-ex="${i}">Ukázat na kalkulačce</button></div>`);
   s+='<p class="muted">Pro počítání vypněte Režim nápovědy.</p>';
   const c=document.getElementById('hcard');c.innerHTML=s;tab('n');if(innerWidth<=700)c.scrollIntoView({behavior:'smooth'});
+  if(id=='7'){c.insertAdjacentHTML('beforeend','<p><button class="btn" id="hconst2">Seznam všech konstant</button></p>');document.getElementById('hconst2').onclick=showConsts}
   c.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>demo(h[4][+b.dataset.ex][1]))}
 let PLAY=null;
 function demo(seq){helpEl.checked=false;if(G||PR)endSession();clearTimeout(PLAY);
@@ -1330,23 +1401,88 @@ const GUIDES=[
   ...seg('Spočítáme A · 3.',['alpha','neg|Vloží se A.','mul','3','eq|Výsledek 36.']),
   ...seg('Zobrazíme přehled všech proměnných (RECALL).',['shift','sto','ac|Přehled se zavře.'])],
   p:[['Uložte 7 do B a spočítejte B² + B.',56]]},
- {g:'Další funkce',title:'Faktoriál a kombinace',steps:[
+ {g:'Kombinatorika a náhoda',title:'Faktoriál a kombinace',steps:[
   ...seg('Kolika způsoby lze seřadit 5 knih? Spočítáme 5! (žlutá funkce nad x⁻¹).',['5','shift','inv','eq|Výsledek 120.']),
   ...seg('Kolik trojic lze vybrat z 10 žáků? Kombinace nCr (žlutá funkce nad ÷).',['1','0','shift','div','3','eq|Výsledek 120.']),
   ...seg('Medaile pro 3 z 8 běžců – záleží na pořadí, proto variace nPr (nad ×).',['8','shift','mul','3','eq|Výsledek 336.'])],
   p:[['Kolik různých dvojic lze vybrat ze 6 hráčů?',15],['Kolika způsoby lze seřadit 7 lidí do fronty?',5040]]},
- {g:'Další funkce',title:'Převody jednotek (CONV)',steps:[
+ {g:'Konstanty a jednotky',title:'Převody jednotek (CONV)',steps:[
   ...seg('Převedeme 5 palců na centimetry. Nejdřív napíšeme hodnotu.',['5']),
   ...seg('Vybereme převod (CONV je žlutá funkce nad 8).',['shift','8|Seznam skupin převodů.','1|Délka.','1|in▸cm.']),
   ...seg('Spočítáme.',['eq|Výsledek 127/10.','sd|Desetinně 12,7.'])],
   p:[['Kolik km je 60 mil (mile▸km)?',96.56064],['Kolik °C je 98,6 °F?',37]]},
- {g:'Další funkce',title:'Fyzikální konstanty (CONST)',steps:[
+ {g:'Konstanty a jednotky',title:'Fyzikální konstanty (CONST)',steps:[
   ...seg('Vložíme tíhové zrychlení g (CONST je žlutá funkce nad 7).',['shift','7|Seznam skupin konstant.','down|Druhá stránka.','1|Převz hodnoty.','1|Vloží se g.']),
   ...seg('Spočítáme tíhu tělesa 5 kg.',['mul','5','eq|Výsledek je zlomek.','sd|Desetinně 49,03325 N.'])],
   p:[['Spočítejte tíhu tělesa o hmotnosti 12 kg (konstanta g).',12*9.80665]]},
- {g:'Další funkce',title:'Náhodná čísla',steps:[
+ {g:'Kombinatorika a náhoda',title:'Náhodná čísla',steps:[
   ...seg('Hod kostkou: náhodné celé číslo 1 až 6 (RanInt# je červená funkce nad ,).',['alpha','dot|RanInt#(','1','shift','rp|Oddělovač ;','6','rp','eq|Náhodné číslo 1–6.','eq|Další hod – = výpočet zopakuje.']),
   ...seg('Náhodné číslo mezi 0 a 1 (Ran# je žlutá funkce nad ,).',['shift','dot','eq|Např. 0,374 (zobrazí se jako zlomek).'])]},
+
+ // ---------- FYZIKA ----------
+ {g:'Mechanika',title:'Newtonův gravitační zákon',steps:[
+  info('F = G·m₁·m₂ / r². Spočítáme, jakou silou Země (M = 5,97·10²⁴ kg, R = 6 378 km) přitahuje člověka o hmotnosti 70 kg.'),
+  ...seg('Vložíme gravitační konstantu G (CONST → Univerzální → 7).',['shift','7|Seznam skupin konstant.','1|Univerzální.','7|Vloží se G.']),
+  ...seg('Vynásobíme hmotností Země 5,97·10²⁴ kg.',['mul','5','dot','9','7','exp','2','4']),
+  ...seg('Vynásobíme hmotností člověka 70 kg.',['mul','7','0']),
+  ...seg('Vydělíme druhou mocninou poloměru Země 6,378·10⁶ m – celý poloměr v závorce!',['div','lp','6','dot','3','7','8','exp','6','rp','sq','eq|Výsledek ≈ 686 N.'])],
+  p:[['Jakou silou se přitahují dvě koule o hmotnostech 5 kg ve vzdálenosti 0,5 m?',6.67408e-11*25/0.25],
+     ['Jakou silou přitahuje Země Měsíc? (M_Z = 5,97·10²⁴ kg, M_M = 7,35·10²² kg, r = 3,84·10⁸ m)',6.67408e-11*5.97e24*7.35e22/3.84e8**2],
+     ['Jak daleko od středu Země (M = 5,97·10²⁴ kg) by na člověka 70 kg působila síla 100 N? (r = √(G·M·m / F), v m)',Math.sqrt(6.67408e-11*5.97e24*70/100),null,true]]},
+ {g:'Mechanika',title:'Kinetická energie',steps:[
+  info('E = m·v² / 2. Spočítáme energii auta o hmotnosti 1 200 kg jedoucího rychlostí 90 km/h.'),
+  ...seg('Rychlost převedeme na m/s: 90 ÷ 3,6.',['9','0','div','3','dot','6','eq|Výsledek 25 m/s.']),
+  ...seg('E = 1 200 · v² ÷ 2, rychlost je uložená v Ans.',['1','2','0','0','mul','ans','sq','div','2','eq|Výsledek 375 000 J.']),
+  ...seg('Zapíšeme v kilojoulech (technický tvar).',['eng|375×10³ J = 375 kJ.'])],
+  p:[['Jakou kinetickou energii (J) má míč 0,45 kg letící rychlostí 20 m/s?',90],
+     ['Jakou energii (J) má kamion 40 t jedoucí 72 km/h?',8e6],
+     ['Jakou rychlostí (m/s) musí běžet sprinter o hmotnosti 60 kg, aby měl kinetickou energii 3 000 J? (v = √(2E/m))',10,null,true]]},
+ {g:'Elektřina a světlo',title:'Coulombův zákon',steps:[
+  info('F = q₁·q₂ / (4π·ε₀·r²). Dva náboje 2 µC a 3 µC jsou ve vzdálenosti 0,1 m.'),
+  ...seg('Zapíšeme součin nábojů 2·10⁻⁶ · 3·10⁻⁶.',['2','exp','neg','6','mul','3','exp','neg','6']),
+  ...seg('Vydělíme (4π·ε₀·r²) – celé v závorce. ε₀ je v CONST → Univerzální → 4.',['div','lp','4','shift','exp|π','mul','shift','7','1','4|Vloží se ε₀.','mul','0','dot','1','sq','rp','eq|Výsledek ≈ 5,39 N.'])],
+  p:[['Jak velká síla působí mezi dvěma náboji 1 µC ve vzdálenosti 1 m?',1e-12/(4*Math.PI*8.854187817e-12)],
+     ['Jaká síla působí mezi protonem a elektronem v atomu vodíku? (náboje = e, vzdálenost = a₀ – obojí v CONST)',1.6021766208e-19**2/(4*Math.PI*8.854187817e-12*5.2917721067e-11**2),null,true]]},
+ {g:'Elektřina a světlo',title:'Energie fotonu',steps:[
+  info('E = h·c / λ. Spočítáme energii fotonu zeleného světla s vlnovou délkou 500 nm.'),
+  ...seg('Vložíme Planckovu konstantu h (CONST → Univerzální → 1).',['shift','7','1','1|Vloží se h.']),
+  ...seg('Vynásobíme rychlostí světla c₀ (CONST → Univerzální → 3).',['mul','shift','7','1','3|Vloží se c₀.']),
+  ...seg('Vydělíme vlnovou délkou 500·10⁻⁹ m.',['div','5','0','0','exp','neg','9','eq|Výsledek ≈ 3,97·10⁻¹⁹ J.']),
+  ...seg('Převedeme na elektronvolty – vydělíme elementárním nábojem e (CONST → Elektromag → 3).',['div','shift','7','2','3|Vloží se e.','eq|Výsledek ≈ 2,48 eV.'])],
+  p:[['Jakou energii (J) má foton červeného světla s λ = 700 nm?',6.62607004e-34*299792458/7e-7],
+     ['Jaká je vlnová délka (m) fotonu s energií 3 eV? (λ = h·c / (E·e))',6.62607004e-34*299792458/(3*1.6021766208e-19),null,true]]},
+ // ---------- CHEMIE ----------
+ {g:'Látkové množství',title:'Avogadrova konstanta',steps:[
+  ...seg('Kolik molů je 3,011·10²³ molekul? n = N ÷ N_A (CONST → Fyzik-chemic → 3).',['3','dot','0','1','1','exp','2','3','div','shift','7','4|Fyzik-chemic.','3|Vloží se N_A.','eq|Výsledek ≈ 0,5 mol.']),
+  ...seg('Kolik molekul je ve 2 molech? N = n · N_A.',['2','mul','shift','7','4','3','eq|Výsledek ≈ 1,2·10²⁴.'])],
+  p:[['Kolik molekul je v 0,25 mol vody?',0.25*6.022140857e23],
+     ['Kolik molů je 1,5·10²⁴ atomů železa?',1.5e24/6.022140857e23],
+     ['Kolik molekul je v 9 g vody (M = 18 g/mol)?',9/18*6.022140857e23,null,true]]},
+ {g:'Látkové množství',title:'Molární hmotnost a hmotnost látky',steps:[
+  ...seg('Molární hmotnost H₂SO₄ = 2·1,008 + 32,06 + 4·16,00.',['2','mul','1','dot','0','0','8','add','3','2','dot','0','6','add','4','mul','1','6','eq|Výsledek je zlomek.','sd|98,076 g/mol.']),
+  ...seg('Hmotnost 0,25 mol H₂SO₄: m = n · M (M je v Ans).',['0','dot','2','5','mul','ans','eq','sd|24,519 g.'])],
+  p:[['Jaká je molární hmotnost CO₂? (C = 12,01; O = 16,00)',44.01],
+     ['Kolik gramů jsou 2 mol NaCl? (Na = 22,99; Cl = 35,45)',116.88],
+     ['Kolik molů je 50 g CaCO₃? (Ca = 40,08; C = 12,01; O = 16,00)',50/100.09,null,true]]},
+ {g:'Plyny a roztoky',title:'Stavová rovnice plynu',steps:[
+  info('V = n·R·T / p. Jaký objem zaujímají 2 mol plynu při 25 °C a normálním tlaku?'),
+  ...seg('Teplotu převedeme na kelviny: 25 + t (t = 273,15 K je v CONST → Ostatní).',['2','5','add','shift','7','down|Druhá stránka skupin.','2|Ostatní.','1|Vloží se t.','eq|Výsledek 298,15 K.']),
+  ...seg('V = 2 · R · Ans ÷ atm (R: CONST → Fyzik-chemic → 6, atm: CONST → Převz hodnoty → 2).',['2','mul','shift','7','4','6|Vloží se R.','mul','ans','div','shift','7','down','1|Převz hodnoty.','2|Vloží se atm.','eq|Výsledek ≈ 0,0489 m³.']),
+  ...seg('Technický tvar: 48,9·10⁻³ m³ = 48,9 dm³.',['eng'])],
+  p:[['Jaký objem (m³) zaujímá 1 mol plynu při 0 °C a 101 325 Pa? (V = R·T / p)',8.3144598*273.15/101325],
+     ['Jaký tlak (Pa) má 0,5 mol plynu v objemu 0,01 m³ při 300 K?',0.5*8.3144598*300/0.01],
+     ['Kolik molů plynu je v nádobě 50 dm³ při 20 °C a tlaku 200 kPa? (n = p·V / (R·T))',200000*0.05/(8.3144598*293.15),null,true]]},
+ {g:'Plyny a roztoky',title:'pH roztoku',steps:[
+  ...seg('pH roztoku s [H⁺] = 3,2·10⁻⁴ mol/dm³: pH = −log[H⁺].',['neg','log','3','dot','2','exp','neg','4','rp','eq|Výsledek ≈ 3,49.']),
+  ...seg('Zpětně: [H⁺] při pH 5,5 je 10^(−5,5) (žlutá funkce 10■ nad log).',['shift','log','neg','5','dot','5','eq|Výsledek ≈ 3,16·10⁻⁶ mol/dm³.'])],
+  p:[['Jaké je pH roztoku s [H⁺] = 1·10⁻³ mol/dm³?',3],
+     ['Jaká je koncentrace [H⁺] při pH 2,7?',10**-2.7],
+     ['Jaké je pH roztoku NaOH o koncentraci 0,01 mol/dm³? (pOH = −log[OH⁻], pH = 14 − pOH)',12,null,true]]},
+ {g:'Plyny a roztoky',title:'Koncentrace roztoku',steps:[
+  info('c = m / (M·V). 5,85 g NaCl (M = 58,44 g/mol) je rozpuštěno ve 250 ml roztoku.'),
+  ...seg('Celý jmenovatel M·V dáme do závorky, objem v dm³ (0,25).',['5','dot','8','5','div','lp','5','8','dot','4','4','mul','0','dot','2','5','rp','eq|Výsledek je zlomek.','sd|≈ 0,4 mol/dm³.'])],
+  p:[['Kolik gramů NaOH (M = 40 g/mol) je potřeba na 500 ml roztoku o c = 0,2 mol/dm³? (m = c·V·M)',4],
+     ['Na jaký objem (dm³) je třeba zředit 50 ml roztoku o c = 2 mol/dm³, aby měl c = 0,5 mol/dm³? (c₁·V₁ = c₂·V₂)',0.2,null,true]]},
 ];
 // pokročilá úloha ke každému procvičování
 const ADV={
@@ -1379,10 +1515,16 @@ const ADV={
 GUIDES.forEach(g=>{const a=ADV[g.title];if(g.p&&a)g.p.push([a[0],a[1],a[2],true])});
 let G=null,PR=null;
 const gbox=document.getElementById('gbox');
+const SECS={'Obecné':['Základy','Čísla a zápis','Paměť'],'Matematika':['Mocniny a odmocniny','Goniometrie','Funkce a tabulka','Kombinatorika a náhoda'],
+  'Fyzika':['Konstanty a jednotky','Mechanika','Elektřina a světlo'],'Chemie':['Látkové množství','Plyny a roztoky']};
+let GSEC='Obecné';
 function guideList(){G=null;PR=null;mark(null);document.body.classList.remove('guiding');
-  let h='<p class="muted">Krátké návody krok za krokem. Klávesa, kterou máte stisknout, bliká červeně. Po návodu si můžete výpočty procvičit.</p><div class="glist">';
-  let last='';GUIDES.forEach((g,i)=>{if(g.g!=last){h+=`<h3>${g.g}</h3>`;last=g.g}h+=`<button data-g="${i}"><b>${g.title}</b>${g.steps.length} kroků${g.p?' · procvičování':''}</button>`});
-  gbox.innerHTML=h+'</div>';gbox.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>startGuideObj(GUIDES[+b.dataset.g]))}
+  let h='<p class="muted">Krátké návody krok za krokem. Klávesa, kterou máte stisknout, bliká červeně. Po návodu si můžete výpočty procvičit.</p>';
+  h+='<div class="secs">'+Object.keys(SECS).map(s=>`<button class="btn${s==GSEC?' pri':''}" data-s="${s}">${s}</button>`).join('')+'</div><div class="glist">';
+  for(const grp of SECS[GSEC]){const gs=GUIDES.map((g,i)=>[g,i]).filter(([g])=>g.g==grp);if(!gs.length)continue;
+    h+=`<h3>${grp}</h3>`+gs.map(([g,i])=>`<button data-g="${i}"><b>${g.title}</b>${g.steps.length} kroků${g.p?' · procvičování':''}</button>`).join('')}
+  gbox.innerHTML=h+'</div>';gbox.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>startGuideObj(GUIDES[+b.dataset.g]));
+  gbox.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{GSEC=b.dataset.s;guideList()})}
 function endSession(){clearTimeout(PLAY);G=null;PR=null;endTemp();guideList()}
 function startGuideObj(g){clearTimeout(PLAY);helpEl.checked=false;startTemp(g.start||{});G={g,i:0};PR=null;tab('g');document.body.classList.add('guiding');guideShow()}
 function mark(id){document.querySelectorAll('.hk.target').forEach(e=>e.classList.remove('target'));if(id)document.querySelector(`.hk[data-k="${id}"]`).classList.add('target')}
@@ -1462,7 +1604,7 @@ openShared();render();
 function selfTest(){
   const run=(keys)=>{S.set=DEF_SET();S.mode='calc';S.scr='calc';S.calcEd=S.ed=newEd();S.showRes=false;clearMem();
     for(const k of keys.split(' '))doKey(k);
-    if(S.scr=='err')return S.err;return S.showRes?resultHTML(S.res).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim():'(nic)'};
+    if(S.scr=='err')return S.err;return S.showRes?resultHTML(S.res).replace(/<span class="rs">/g,' √ ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim():'(nic)'};
   const cases=[
     ['frac 1 down 2 right add frac 1 down 3 right eq','5 6'],
     ['sqrt 8 eq','2 √ 2'],
