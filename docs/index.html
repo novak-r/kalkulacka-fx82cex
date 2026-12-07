@@ -424,23 +424,25 @@ class P{
   eat(v){if(this.is(v)){this.p++;return true}return false}
   close(){if(!this.eat(')')&&this.p<this.L.length&&!this.is(':'))throw SYN}
   expr(){let v;
-    if(this.eat('+'))v=this.mul();else if(this.eat('−'))v=neg(this.mul());else v=this.mul();
-    for(;;){if(this.eat('+'))v=add(v,this.mul());else if(this.eat('−'))v=sub(v,this.mul());else return v}}
-  mul(){let v=this.imp();
-    for(;;){if(this.eat('×'))v=mul(v,this.imp());else if(this.eat('÷'))v=div(v,this.imp());else return v}}
+    if(this.eat('+'))v=this.mul();else if(this.eat('−'))v=neg(this.mul());else v=this.mul();let d=this.dms;
+    // this.dms = výsledek podvýrazu je úhel °′″: ± jen když oba, ×÷ když aspoň jeden (jako Casio)
+    for(;;){if(this.eat('+'))v=add(v,this.mul());else if(this.eat('−'))v=sub(v,this.mul());else{this.dms=d;return v}d=d&&this.dms}}
+  mul(){let v=this.imp(),d=this.dms;
+    for(;;){if(this.eat('×'))v=mul(v,this.imp());else if(this.eat('÷'))v=div(v,this.imp());else{this.dms=d;return v}d=d||this.dms}}
   startsAtom(){const t=this.pk();if(!t)return false;if(t.t=='num')return true;if(t.t=='node')return t.n.k!='pow';
     return ATOM_START.has(t.v)||t.v.startsWith('k:')||(t.v.startsWith('st:')&&!EST.has(t.v))}
-  imp(){let v=this.comb();while(this.startsAtom())v=mul(v,this.comb());return v}
+  imp(){let v=this.comb(),d=this.dms;while(this.startsAtom()){v=mul(v,this.comb());d=d||this.dms}this.dms=d;return v}
   comb(){let v=this.una();
     for(;;){const isP=this.eat('nPr'),isC=!isP&&this.eat('nCr');if(!isP&&!isC)return v;
       const r=this.una();if(!isInt(v)||!isInt(r))throw MATH;const n=rat(v).n,k=rat(r).n;
       if(n<0n||k<0n||k>n||n>=10n**10n)throw MATH;
-      let res=1n;for(let j=0n;j<k;j++)res=res*(n-j);if(isC)res/=factBig(k);v=Q(res)}}
+      let res=1n;for(let j=0n;j<k;j++)res=res*(n-j);if(isC)res/=factBig(k);v=Q(res);this.dms=false}}
   una(){if(this.eat('neg'))return neg(this.una());return this.post()}
   post(){let v=this.prim();
     for(;;){const t=this.pk();if(!t)return v;
-      if(t.t=='node'&&t.n.k=='pow'){this.p++;v=powV(v,ev(t.n.s[0]));continue}
+      if(t.t=='node'&&t.n.k=='pow'){this.p++;v=powV(v,ev(t.n.s[0]));this.dms=false;continue}
       if(t.t!='tok')return v;
+      const d=this.dms;this.dms=false; // mocnina, ⁻¹, ! atd. → číslo
       switch(t.v){
         case '²':this.p++;v=powV(v,Q(2));break;
         case '³':this.p++;v=powV(v,Q(3));break;
@@ -452,10 +454,10 @@ class P{
         case '⌟':this.p++;{const d=this.una();if(this.eat('⌟')){const d2=this.una();v=add(v,div(d,d2))}else v=div(v,d)}break;
         default:if(t.v.startsWith('cv:')){this.p++;v=convApply(noPair(v),t.v);break}
           if(EST.has(t.v)){this.p++;v=statEst(t.v.slice(3),noPair(v));break}
-          return v;
+          this.dms=d;return v;
         case 'uD':case 'uR':case 'uG':this.p++;{const rad=t.v=='uD'?v.x*Math.PI/180:t.v=='uR'?v.x:v.x*Math.PI/200;v=recog(angOut(rad),S.set.ang==1)}break;
       }}}
-  prim(){const t=this.L[this.p++];if(!t)throw SYN;
+  prim(){const t=this.L[this.p++];if(!t)throw SYN;this.dms=false;
     if(t.t=='num'){let v=numVal(t.s,t.e);
       if(this.is('°')){this.p++;this.dms=true;let tot=v;
         for(const dv of [60,3600]){const n=this.pk();if(n&&n.t=='num'&&this.L[this.p+1]&&this.L[this.p+1].t=='tok'&&this.L[this.p+1].v=='°'){this.p+=2;tot=add(tot,div(numVal(n.s,n.e),Q(dv)))}else break}
@@ -479,6 +481,7 @@ class P{
     const a=this.expr();let b=null;
     if(['Pol(','Rec(','RanInt#(','log('].includes(k)&&this.eat(';'))b=this.expr();
     this.close();
+    this.dms=false; // °′″ v argumentu funkce: výsledek je číslo, ne úhel (jako Casio)
     if(['Pol(','Rec(','RanInt#('].includes(k)&&!b) throw SYN;
     noPair(a);if(b)noPair(b);
     const deg=S.set.ang==1;
@@ -520,11 +523,11 @@ function nodeVal(n){const s=n.s.map(r=>r);
     case 'pow':throw SYN}
   throw SYN}
 let lastP=null;
-function ev(row){if(!row.length)throw SYN;const p=new P(lex(row));const v=p.expr();if(p.p<p.L.length)throw SYN;if(p.dms&&lastP)lastP.dms=true;return v}
+function ev(row,top){if(!row.length)throw SYN;const p=new P(lex(row));const v=p.expr();if(p.p<p.L.length)throw SYN;if(top&&p.dms&&lastP)lastP.dms=true;return v} // °′″ uvnitř zlomku, odmocniny, |x| → výsledek desetinně
 function evaluate(row){ // vrací {v, dms}
   const parts=[[]];for(const it of row){if(it==':')parts.push([]);else parts.at(-1).push(it)}
   let v;lastP={dms:false};
-  for(const part of parts) v=ev(part); // shortcut: více výrazů přes „:“ se vyhodnotí najednou a ukáže se poslední výsledek
+  for(const part of parts) v=ev(part,true); // shortcut: více výrazů přes „:“ se vyhodnotí najednou a ukáže se poslední výsledek
   const dms=lastP.dms;lastP=null;return {v,dms}}
 function rnd(a){const f=S.set.fmt;let s;
   if(f.t=='fix')s=a.x.toFixed(f.n);else if(f.t=='sci')s=a.x.toExponential((f.n||10)-1);else s=a.x.toPrecision(10);
@@ -1726,6 +1729,11 @@ function selfTest(){
     ['1 0 1 4 eq shift dms','2×3×13 2'],
     ['1 5 0 mul 2 0 shift ans eq','30'],
     ['2 dms 2 0 dms 3 0 dms add 0 dms 9 dms 3 0 dms eq','2°30′0″'],
+    ['sin 3 0 dms rp eq','1 2'],
+    ['frac 2 0 dms 3 0 dms down 1 right eq','41 2'],
+    ['2 0 dms 3 0 dms add 5 eq','51 2'],
+    ['neg lp 2 0 dms 3 0 dms rp mul 2 eq','−41°0′0″'],
+    ['2 0 dms 3 0 dms sq eq','1681 4'],
     ['5 shift div 2 eq','10'],
     ['3 add 5 sto neg ac alpha neg mul 1 0 eq','80'],
     ['1 2 3 4 eng','1,234 ×10 3'],
