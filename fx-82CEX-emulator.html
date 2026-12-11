@@ -41,7 +41,9 @@ body.debug .hk{stroke:#0f0;stroke-width:1.5}
 .st .bx{background:var(--ink);color:var(--lcd);padding:0 2px;line-height:14px;top:1px}
 .st .ang{border:1.5px solid var(--ink);line-height:11px;padding:0 1px;top:2px;font-size:10px}
 .mn{position:absolute;left:8px;right:8px;top:18px;bottom:3px}
-.in{font-size:27px;line-height:1.15;white-space:nowrap;overflow:hidden;display:flex;align-items:center;min-height:56px;padding-top:2px}
+.in{font-size:27px;line-height:1.15;white-space:nowrap;overflow:hidden;display:flex;align-items:safe center;min-height:56px;max-height:100%;box-sizing:border-box;padding-top:2px}
+.vs{position:absolute;left:50%;bottom:-3px;font-size:11px;line-height:1}.vs.up{bottom:auto;top:-2px}
+.pw{display:inline-flex;align-items:flex-start;vertical-align:middle}.pw>sup{line-height:1;vertical-align:0}.pw>.cur{align-self:center}
 .in>.w{display:inline-block}
 .res{position:absolute;right:2px;bottom:2px;font-size:29px;white-space:nowrap;text-align:right;max-width:100%;overflow:hidden}
 .lines{font-family:"Courier New",Consolas,monospace;font-weight:700;font-size:24px;line-height:30.5px;white-space:pre;letter-spacing:-.5px}
@@ -385,7 +387,7 @@ function del(){const ed=S.ed,r=getRow(ed);
     r.splice(ed.i-1,1);ed.i--;return}
   if(!ed.path.length) return;
   const [pi,ps]=ed.path.at(-1);
-  if(ps>0){ed.path[ed.path.length-1]=[pi,ps-1];ed.i=getRow(ed).length;return}
+  if(ps>0&&getRow(ed,ed.path.slice(0,-1))[pi].s.some(x=>x.length)){ed.path[ed.path.length-1]=[pi,ps-1];ed.i=getRow(ed).length;return} // prázdný zlomek zmizí hned
   ed.path.pop();const pr=getRow(ed);const nd=pr[pi];const flat=nd.s.flat();pr.splice(pi,1,...flat);ed.i=pi}
 const curEnd=ed=>{ed.path=[];ed.i=ed.row.length};
 
@@ -615,15 +617,22 @@ function rowHTML(row,P,cur,top){
   const here=cur&&sameP(cur.path,P);
   if(!row.length&&!top)return `<span class="box">${here?CUR:''}</span>`;
   const C=k=>here&&cur.i==k?CUR:'';
+  // mocnina za vysokým prvkem (závorka, zlomek, odmocnina…) patří k jeho hornímu okraji: [html, další index]
+  const pw=(base,k)=>{const n=row[k],ok=k<row.length&&(typeof n=='object'?n.k=='pow':['²','³','⁻¹'].includes(n));
+    return ok?[`<span class="pw"><span>${base}</span>${C(k)}${typeof n=='object'?nodeHTML(n,P,k,cur):tokHTML(n)}</span>`,k+1]:[base,k]};
   const range=(a,b)=>{
     // osamocená „)“ (levá závorka je mimo tento řádek): natáhne se na výšku obsahu před ní
-    for(let k=a,d=0;k<b;k++){if(OPENS(row[k]))d++;else if(row[k]==')'){if(d)d--;else return `<span class="pg">${range(a,k)}${C(k)}${PAR}</span>`+range(k+1,b)}}
+    for(let k=a,d=0;k<b;k++){if(OPENS(row[k]))d++;else if(row[k]==')'){if(d)d--;else{const [g,n]=pw(`<span class="pg">${range(a,k)}${C(k)}${PAR}</span>`,k+1);return g+range(n,b)}}}
     let h='';
     for(let i=a;i<b;i++){h+=C(i);const it=row[i];
       if(OPENS(it)){ // obsah závorky obalit, aby se závorky natáhly na výšku obsahu
         let d=1,j=i+1;for(;j<b;j++){if(OPENS(row[j]))d++;else if(row[j]==')'&&--d==0)break}
-        const lab=tokHTML(it);h+=lab.slice(0,lab.lastIndexOf('('))+`<span class="pg">${PAL}${range(i+1,j)}${j<b?C(j)+PAR:''}</span>`;i=j;continue}
-      h+=typeof it=='string'?tokHTML(it):nodeHTML(it,P,i,cur)}
+        const lab=tokHTML(it),g=`<span class="pg">${PAL}${range(i+1,j)}${j<b?C(j)+PAR:''}</span>`;
+        if(j>=b){h+=lab.slice(0,lab.lastIndexOf('('))+g;i=j;continue}
+        const [x,n]=pw(g,j+1);h+=lab.slice(0,lab.lastIndexOf('('))+x;i=n-1;continue}
+      if(typeof it=='string'){h+=tokHTML(it);continue}
+      if(it.k=='pow'){h+=nodeHTML(it,P,i,cur);continue}
+      const [x,n]=pw(nodeHTML(it,P,i,cur),i+1);h+=x;i=n-1}
     return h};
   return range(0,row.length)+C(row.length)}
 function nodeHTML(nd,P,i,cur){const s=k=>rowHTML(nd.s[k],P.concat([[i,k]]),cur);
@@ -1105,9 +1114,15 @@ function render(){
   lcd.style.setProperty('--o',.55+S.contrast*.05);
   lcd.innerHTML=S.off?(S.offLogo?'<div class="logo">CASIO<sup>®</sup></div>':''):`<div class="st">${statusHTML()}</div><div class="mn">${screenHTML()}</div>`;
   const inl=document.getElementById('inl'),c=inl&&inl.querySelector('.cur');
-  if(c){const a=inl.getBoundingClientRect(),b=c.getBoundingClientRect(),sc=a.width/inl.offsetWidth;
-    if(b.right>a.right-4)inl.scrollLeft+=(b.right-a.right)/sc+20;if(b.left<a.left)inl.scrollLeft-=(a.left-b.left)/sc+20}
-  else if(inl)inl.scrollLeft=0;
+  if(c){ // kurzor vedle zlomku/závorky je vysoký jako ona (jako Casio)
+    const hs=[c.previousSibling,c.nextSibling].filter(n=>n&&n.nodeType==1&&/^(fr|pg|sq|pw)$/.test(n.className)).map(n=>n.offsetHeight);
+    if(hs.length)c.style.height=Math.max(...hs)+'px';
+    const a=inl.getBoundingClientRect(),b=c.getBoundingClientRect(),sc=a.width/inl.offsetWidth;
+    if(b.right>a.right-4)inl.scrollLeft+=(b.right-a.right)/sc+20;if(b.left<a.left)inl.scrollLeft-=(a.left-b.left)/sc+20;
+    if(b.bottom>a.bottom)inl.scrollTop+=(b.bottom-a.bottom)/sc+4;if(b.top<a.top)inl.scrollTop-=(a.top-b.top)/sc+4}
+  else if(inl)inl.scrollLeft=inl.scrollTop=0;
+  if(inl){const t=inl.scrollTop,more=inl.scrollHeight-inl.clientHeight-t>1; // vysoký výraz se posouvá svisle: ▲/▼
+    if(t>0||more)inl.insertAdjacentHTML('afterend',`${t>0?'<span class="vs up">▲</span>':''}${more?'<span class="vs">▼</span>':''}`)}
   renderBig();
 }
 S.calcEd=S.ed;
@@ -1183,7 +1198,7 @@ function renderBig(){if(!BIG)return;const a=document.querySelector('aside').getB
   bigBox.style.left=(a.left+12)+'px';bigBox.style.top=(a.top+12)+'px';bigBox.style.width=(375*k+24)+'px';bigBox.style.height=(144*k+24)+'px';
   bigBox.innerHTML=lcd.outerHTML.replace(/ id="[^"]*"/g,'')+'<button class="x" title="Zavřít">×</button>';
   const c=bigBox.querySelector('.lcd');c.style.transform=`scale(${k})`;
-  const src=document.getElementById('inl'),dst=bigBox.querySelector('.in');if(src&&dst)dst.scrollLeft=src.scrollLeft;
+  const src=document.getElementById('inl'),dst=bigBox.querySelector('.in');if(src&&dst){dst.scrollLeft=src.scrollLeft;dst.scrollTop=src.scrollTop}
   bigBox.querySelector('.x').onclick=()=>bigBtn.onclick()}
 addEventListener('resize',()=>renderBig());
 
